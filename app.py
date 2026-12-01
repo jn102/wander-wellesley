@@ -364,15 +364,11 @@ def logout():
 def review_pic(rid):
     '''gets the image for the given review'''
     with dbi.connect() as conn:
-        with dbi.dict_cursor(conn) as curs:
-            numrows = curs.execute(
-                '''select image from review where rid = %s''',
-                [rid])
-            if numrows == 0:
-                flash(f'No picture for {nm}')
-                return redirect(url_for('index'))
-            row = curs.fetchone()
-            return send_from_directory(app.config['UPLOADS'],row['image'])
+        result = db.get_review_image(conn, rid)
+        if not result or not result['image']:
+            flash(f'No picture for review {rid}')
+            return redirect(url_for('index'))
+        return send_from_directory(app.config['UPLOADS'],result['image'])
     
 
 if __name__ == '__main__':
