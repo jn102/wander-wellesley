@@ -222,3 +222,12 @@ def get_reviews(conn, eid):
                         WHERE eid = %s''',
                         [eid] )
         return curs.fetchall()
+
+def get_review_image(conn, rid):
+    with dbi.dict_cursor(conn) as curs:
+        numrows = curs.execute(
+                '''select image from review where rid = %s''',
+                [rid])
+        if numrows == 0:
+            return None
+        return curs.fetchone()

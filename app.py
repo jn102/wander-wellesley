@@ -9,7 +9,7 @@ app = Flask(__name__)
 import secrets
 import cs304dbi as dbi
 import db
-from passlib.hash import bcrypt
+from passlib.hash import argon2
 import os
 
 # we need a secret_key to use flash() and sessions
@@ -146,7 +146,7 @@ def create_account():
         name = request.form.get('name')
         email = request.form.get('email')
         password = request.form.get('password')
-        password = bcrypt.hash(password)
+        password = argon2.hash(password)
         if not email.endswith("@wellesley.edu"):
             flash("Must use a Wellesley Email")
             return render_template('createAccount.html', page_title='Create Account')
@@ -277,6 +277,17 @@ def search_by_type():
 
 @app.route('/login/', methods=["GET", "POST"])
 def login():
+    '''Handles logins, rendering the login form (GET) and validating the 
+        entered login in information then updating the session (POST)
+        
+        args: none
+        
+        returns:
+        if GET - if the uid is already in the session, redirect to the homepage
+                 otherwise render the login form
+        if POST - if the email submitted doesn't have an account, redirect to create account
+                  if the login information is incorrect, redirect to home
+                  if the login is successful, redirect to home'''
     '''Logs in the user, as long as they have the right password.
         Sets the uid, name, and logged_in fields in the session.'''
     with dbi.connect() as conn:
@@ -292,7 +303,7 @@ def login():
             if row is None:
                 flash("No account with this email")
                 return redirect(url_for('create_account'))
-            if bcrypt.verify(password, row['password_hash']):
+            if argon2.verify(password, row['password_hash']):
                 flash("Login Successful")
                 session['uid'] = row['uid']
                 session['name'] = row['name']
@@ -304,7 +315,15 @@ def login():
 
 @app.route('/update-establishment/<eid>', methods=['GET', 'POST'])
 def update_establishment(eid):
-    '''Updates general establishment information based on user input.'''
+    '''Updates general establishment information based on user input
+    
+        args:
+            eid: id of the establishment you wan to update
+        
+        returns:
+            if the eid isn't in the database, redirect to home
+            if the method is GET render the update-establishment form
+            otherwise redirect to the establishment page'''
     if 'uid' not in session:
         flash('You must be logged in to update an establishment.')
         return redirect(url_for('login'))
@@ -328,7 +347,13 @@ def update_establishment(eid):
 @app.route('/delete-establishment/<eid>', methods=["POST"])
 def delete_establishment(eid):
     '''Deletes the specified establishment. A user must be logged in to delete an 
-        establishment.'''
+        establishment
+        
+        args: 
+            eid: id of the establishment you want to delete
+            
+        returns:
+            redirects to the home page'''
     if 'uid' not in session:
             flash('You must be logged in to delete an establishment.')
             return redirect(url_for('login'))
@@ -343,6 +368,15 @@ def delete_establishment(eid):
 
 @app.route('/reviews/<eid>')
 def reviews(eid):
+    '''
+    renders a page with all the reviews of the given establishment
+    
+    args:
+        eid: id for the establishment you want to see the reviews of
+        
+    returns:
+        If the establishment doesn't exist, redirect to the home page
+        Otherwise renders the template to show establishment reviews'''
     '''Renders a page with all the reviews of the given establishment'''
     with dbi.connect() as conn:
         if db.get_establishment(conn, eid):
@@ -358,6 +392,12 @@ def reviews(eid):
 
 @app.route('/logout/')
 def logout():
+    '''
+        Clears the userid from the session
+        args: 
+            none
+        returns: 
+            redirects to the home page'''
     '''Clears the session to logout the user'''
     if 'uid' in session:
         uid = session['uid']
@@ -367,6 +407,24 @@ def logout():
     else:
         flash('you are not logged in. Please login or create an account')
         return redirect( url_for('index'))
+
+
+@app.route('/review-pic/<rid>')
+def review_pic(rid):
+    '''
+        An endpoint that gets the image for the given review, if the review does not have an image,
+        (or doesn't exist) then it redirects to the home page and flashes an error message
+        args: 
+            rid: the id number for the associated review
+       returns: 
+            the image for the given review'''
+    with dbi.connect() as conn:
+        result = db.get_review_image(conn, rid)
+        if not result or not result['image']:
+            flash(f'No picture for review {rid}')
+            return redirect(url_for('index'))
+        return send_from_directory(app.config['UPLOADS'],result['image'])
+    
   
 
 if __name__ == '__main__':
