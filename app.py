@@ -1,3 +1,6 @@
+'''Runs Wander Wellesley, a travel website for college students.
+    Authors: Katie Emerson, Julia Niemann
+    Date: Nov 23 2026'''
 from flask import (Flask, render_template, make_response, url_for, request,
                    redirect, flash, session, send_from_directory, jsonify)
 from werkzeug.utils import secure_filename
@@ -60,7 +63,8 @@ def add_restaurant(eid):
     with dbi.connect() as conn:
         if request.method == "GET":
             if db.get_establishment_info(conn, eid):
-                return render_template("add-restaurant.html", eid=eid, page_title = "Add Restaurant")
+                return render_template("add-restaurant.html", eid=eid,
+                                        page_title = "Add Restaurant")
             else:
                 flash(f'Establishment not found.')
                 return redirect(url_for("index"))
@@ -94,7 +98,8 @@ def add_activity(eid):
     with dbi.connect() as conn:
         if request.method == "GET":
             if db.get_establishment_info(conn, eid):
-                return render_template("add-activity.html", eid=eid, page_title = "Add Activity")
+                return render_template("add-activity.html", eid=eid, 
+                                       page_title = "Add Activity")
             else:
                 flash(f'Establishment not found.')
                 return redirect(url_for("index"))
@@ -127,11 +132,13 @@ def itinerary(iid):
     '''View an existing itinerary based on its iid.'''
     with dbi.connect() as conn:
         info, places = db.get_itinerary_info(conn, iid)
-        return render_template('view-itinerary.html', itinerary=info, places=places, page_title = info['name'])
+        return render_template('view-itinerary.html', itinerary=info, 
+                               places=places, page_title = info['name'])
 
 @app.route('/createaccount/', methods = ['GET', 'POST'])
 def create_account():
-    '''Create an account with name, email, and password if email is new and a Wellesley email.
+    '''Create an account with name, email, and password if email is 
+        new and a Wellesley email.
         On success, returns home.'''
     if request.method == 'GET':
         return render_template('createAccount.html', page_title='Create Account')
@@ -154,16 +161,20 @@ def create_account():
 
 @app.route('/view-itineraries/')
 def view_itineraries():
+    '''Renders a list of the logged in user's itineraries.'''
     if 'uid' not in session:
         flash('You must be logged in to view your itineraries.')
         return(redirect(url_for('login')))
     with dbi.connect() as conn:
+        # the '%' symbols are to select itineraries from any city and country.
         itineraries = db.get_itineraries(conn, session['uid'], '%', '%')
-        return render_template('view-itineraries.html', itineraries=itineraries, page_title="View Itineraries")
+        return render_template('view-itineraries.html', 
+                               itineraries=itineraries, page_title="View Itineraries")
 
 @app.route('/review/<eid>', methods = ['GET', 'POST'])
 def add_review(eid):
-    '''Adds a review to the review table for establishment with eid based on user input.'''
+    '''Adds a review to the review table for establishment with 
+        eid based on user input.'''
     with dbi.connect() as conn:
         if 'uid' not in session:
             flash('you must be logged in') 
@@ -177,16 +188,6 @@ def add_review(eid):
             body = request.form.get('comments')
             date_visited = request.form.get('date_visited')
             rid = db.add_review(conn, eid, user, stars, price, body, date_visited)
-
-            if request.files['pic']:
-                f = request.files['pic']
-                user_filename = f.filename
-                ext = user_filename.split('.')[-1]
-                filename = secure_filename(f'review{rid}.{ext}')
-                pathname = os.path.join(app.config['UPLOADS'],filename)
-                f.save(pathname)
-                os.chmod(pathname, 0o444)
-                db.add_review_image(conn, filename, rid)
             return redirect(url_for('view_establishment', eid=eid))
 
 @app.route('/establishment/<eid>')
@@ -231,6 +232,9 @@ def add_to_itinerary(eid):
         if not place:
             flash(f'No establishment with eid {eid}')
             return redirect(url_for('index'))
+        if 'uid' not in session:
+            flash('You must be logged in.')
+            return redirect(url_for('login'))
         if request.method == 'GET':
             uid = session['uid']
             itineraries = db.get_itineraries(conn, uid, place['city'], place['country'])
@@ -250,7 +254,8 @@ def search():
     '''Search for establishment based on city and country.'''
     with dbi.connect() as conn:
         if request.method == 'GET':
-            return render_template('search-establishment.html', page_title = "Search Establishments by City/Country")
+            return render_template('search-establishment.html', 
+                                   page_title = "Search Establishments by City/Country")
         if request.method == 'POST':
             city = request.form['city']
             country = request.form['country']
@@ -261,7 +266,8 @@ def search():
 
 @app.route('/search-by-type/', methods=['POST'])
 def search_by_type():
-    '''Search for an establishment based on its type. Handles responses to search-establishment's second form.'''
+    '''Search for an establishment based on its type. 
+        Handles responses to search-establishment's second form.'''
     with dbi.connect() as conn:
         type = request.form['type']
         establishments = db.get_establishments_by_type(conn, type)
@@ -282,6 +288,8 @@ def login():
         if POST - if the email submitted doesn't have an account, redirect to create account
                   if the login information is incorrect, redirect to home
                   if the login is successful, redirect to home'''
+    '''Logs in the user, as long as they have the right password.
+        Sets the uid, name, and logged_in fields in the session.'''
     with dbi.connect() as conn:
         if 'uid' in session:
             flash("You are already logged in.")
@@ -291,21 +299,21 @@ def login():
         else:
             email = request.form.get('email')
             password = request.form.get('password')
-            row = db.check_password(conn, email, password)
+            row = db.check_password(conn, email)
             if row is None:
                 flash("No account with this email")
                 return redirect(url_for('create_account'))
             if argon2.verify(password, row['password_hash']):
                 flash("Login Successful")
                 session['uid'] = row['uid']
-                session['email'] = email
+                session['name'] = row['name']
                 session['logged_in'] = True
                 return redirect(url_for('index'))
             else:
                 flash("Incorrect email or password")
                 return redirect(url_for('index'))
 
-@app.route('/update_establishment/<eid>', methods=['GET', 'POST'])
+@app.route('/update-establishment/<eid>', methods=['GET', 'POST'])
 def update_establishment(eid):
     '''Updates general establishment information based on user input
     
@@ -321,12 +329,12 @@ def update_establishment(eid):
         return redirect(url_for('login'))
     with dbi.connect() as conn:
         establishment = db.get_establishment_info(conn, eid)
-        print(establishment)
         if not establishment:
             flash('Establishment does not exist')
             return redirect(url_for('index'))
         if request.method == 'GET':
-            return render_template('update-establishment.html', eid=eid, info=establishment, page_title = 'Update Establishment')
+            return render_template('update-establishment.html', eid=eid, info=establishment, 
+                                   page_title = 'Update Establishment')
         else:
             info = request.form
             for val in info: # for NULL values
@@ -336,7 +344,7 @@ def update_establishment(eid):
             flash(f'Establishment with ID={eid} updated successfully')
             return redirect(url_for('view_establishment', eid=eid))
 
-@app.route('/delete_establishment/<eid>', methods=["POST"])
+@app.route('/delete-establishment/<eid>', methods=["POST"])
 def delete_establishment(eid):
     '''Deletes the specified establishment. A user must be logged in to delete an 
         establishment
@@ -369,6 +377,7 @@ def reviews(eid):
     returns:
         If the establishment doesn't exist, redirect to the home page
         Otherwise renders the template to show establishment reviews'''
+    '''Renders a page with all the reviews of the given establishment'''
     with dbi.connect() as conn:
         if db.get_establishment(conn, eid):
             reviews = db.get_reviews(conn, eid)
@@ -389,6 +398,7 @@ def logout():
             none
         returns: 
             redirects to the home page'''
+    '''Clears the session to logout the user'''
     if 'uid' in session:
         uid = session['uid']
         session.clear()         
@@ -415,6 +425,7 @@ def review_pic(rid):
             return redirect(url_for('index'))
         return send_from_directory(app.config['UPLOADS'],result['image'])
     
+  
 
 if __name__ == '__main__':
     import sys, os
