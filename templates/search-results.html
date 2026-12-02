@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 
 {% block main_content %}
-<h1>Establishments in {{city}}, {{country}}</h1>
+<h1>Establishment Search Results</h1>
 {%if establishments%}
 <ol>
 {%for place in establishments%}
-<li><a href = "{{url_for('view_establishment', eid = place.eid)}}">{{place.name}}</a> is a {{place.type}} 
+<li><a href = "{{url_for('view_establishment', eid = place.eid)}}">{{place.name}}</a> 
+    is a{%if place.type == 'Activity'%}n{% endif %} {{place.type | lower}} 
     in {{place.city}}, {{place.country}}</li>
 {% endfor %}
 </ol>
