@@ -22,6 +22,7 @@ def get_establishments(conn, city, country):
         return curs.fetchall()
 
 def get_establishments_by_type(conn, type):
+    '''Returns all information about establishments of a particular type'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''SELECT eid, name, type, website, country, city, description, addedby
                         FROM establishment
@@ -42,26 +43,26 @@ def add_restaurant(conn, eid, info):
     '''Adds a restaurant to the table.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''INSERT INTO restaurant (eid, cuisine, reservations, outdoor_seating, credit_card, hours)
-                    VALUES (%s, %s, %s, %s, %s, %s);''', 
+                    VALUES (%s, %s, %s, %s, %s, %s) ON DUPLICATE KEY UPDATE eid=%s;''', 
                     [eid, info['cuisine'], info['reservations'], info['outdoors'],
-                             info['credit'], info['hours']])
+                             info['credit'], info['hours'], eid])
         conn.commit()
 
 def add_hotel(conn, eid, info):
     '''Adds a hotel to the table.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''INSERT INTO hotel (eid, gym, breakfast, pool, laundry, check_in_time, check_out_time)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s)''', 
+                    VALUES (%s, %s, %s, %s, %s, %s, %s) ON DUPLICATE KEY UPDATE eid=%s''', 
                     [eid, info["gym"], info["breakfast"], info["pool"], info["laundry"],
-                             info["checkin"], info["checkout"]])
+                             info["checkin"], info["checkout"], eid])
         conn.commit()
 
 def add_activity(conn, eid, info):
     '''Adds an activity to the table.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''INSERT INTO activity (eid, hours, outdoors, student_discount, ticket)
-                    VALUES (%s, %s, %s, %s, %s)''', 
-                    [eid, info["hours"], info["outdoors"], info["student_discount"], info["ticket"]])
+                    VALUES (%s, %s, %s, %s, %s) ON DUPLICATE KEY UPDATE eid=%s''', 
+                    [eid, info["hours"], info["outdoors"], info["student_discount"], info["ticket"], eid])
         conn.commit()
 
 def add_account(conn, email, name, password):
@@ -98,7 +99,7 @@ def add_itinerary(conn, info, uid):
 def get_establishment_info(conn, eid):
     '''Gets all information about an establishment by eid.'''
     with dbi.dict_cursor(conn) as curs:
-        curs.execute('''select eid, name, type, website, country, city, description, addedby 
+        curs.execute('''select eid, name, type, website, country, city, description, addedby, avgrating, avgprice
                         from establishment
                         where eid = %s''',
                         [eid])
@@ -132,10 +133,11 @@ def add_review(conn, eid, user, stars, price, body, date_visited):
                     review_body, date_added, date_visited)
                         VALUES (%s, %s, %s, %s, %s, CURRENT_DATE, %s)''', 
                         [eid, user, stars, price, body, date_visited])
+        update_establishment_rating_price(conn, eid)
         conn.commit()
     return curs.lastrowid
 
-def get_establishment_rating_price(conn, eid):
+def update_establishment_rating_price(conn, eid):
     '''Gets the average rating and price from the review table for 
         an establishment by eid.'''
     with dbi.dict_cursor(conn) as curs:
@@ -143,17 +145,24 @@ def get_establishment_rating_price(conn, eid):
                         from review
                         where eid = %s''',
                         [eid])
-    return curs.fetchone()
+        result = curs.fetchone()
+        avgrating = result['r_avg']
+        avgprice = result['p_avg']
+        curs.execute('''UPDATE establishment SET avgrating = %s, avgprice = %s WHERE eid = %s''',
+                     [avgrating, avgprice, eid])
+        conn.commit()
     
-def get_itinerary_info(conn, iid):
+def get_itinerary_info(conn, iid, uid):
     '''Returns information about an itinerary (dict) and a list of places
         associated with that itinerary (dict) by iid.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''select user, iid, country, city, season, name 
                         from itinerary
-                        where iid = %s''',
-                        [iid])
+                        where iid = %s and user = %s''',
+                        [iid, uid])
         info = curs.fetchone()
+        if not info:
+            return None, None
         curs.execute('''SELECT establishment.eid as eid, establishment.name as name, type, 
                         establishment.city as city, establishment.country as country 
                         FROM establishment
@@ -223,6 +232,47 @@ def get_reviews(conn, eid):
                         [eid] )
         return curs.fetchall()
 
+def search_establishments(conn, filters):
+    '''Searches establishments based on city, country, type, average price, and average rating.
+        Accepts incomplete submissions (i.e. leaving filters out)'''
+    with dbi.dict_cursor(conn) as curs:
+        if 'avgprice' not in filters and 'avgrating' not in filters:
+            curs.execute('''SELECT eid, name, type, website, country, city, description, addedby
+                                FROM establishment
+                                WHERE city LIKE %s
+                                AND country LIKE %s
+                                AND type LIKE %s''', 
+                                [filters['city'], filters['country'], filters['type']])
+        elif 'avgprice' not in filters:
+            # then avgrating is in filters
+            curs.execute('''SELECT eid, name, type, website, country, city, description, addedby
+                                FROM establishment
+                                WHERE city LIKE %s
+                                AND country LIKE %s
+                                AND type LIKE %s
+                                AND avgrating >= %s
+                                ORDER BY avgrating DESC''', 
+                                [filters['city'], filters['country'], filters['type'], filters['avgrating']])
+        elif 'avgrating' not in filters:
+            # then avgprice is in filters
+            curs.execute('''SELECT eid, name, type, website, country, city, description, addedby
+                                FROM establishment
+                                WHERE city LIKE %s
+                                AND country LIKE %s
+                                AND type LIKE %s
+                                AND (avgprice = %s)''', 
+                                [filters['city'], filters['country'], filters['type'], filters['avgprice']])
+        else:
+            curs.execute('''SELECT eid, name, type, website, country, city, description, addedby
+                    FROM establishment
+                    WHERE city LIKE %s
+                    AND country LIKE %s
+                    AND type LIKE %s
+                    AND (avgprice = %s)
+                    AND (avgrating >= %s)
+                    ORDER BY avgrating DESC''', 
+                    [filters['city'], filters['country'], filters['type'], filters['avgprice'], filters['avgrating']])
+        return curs.fetchall()
 def get_review_image(conn, rid):
     with dbi.dict_cursor(conn) as curs:
         numrows = curs.execute(

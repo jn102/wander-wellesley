@@ -1,24 +1,29 @@
 {% extends "base.html" %}
 
 {% block main_content %}
-<h1>Search Establishments by City/Country</h1>
-<form method="POST" action="{{url_for('search')}}">
+<h1>Search Establishments</h1>
+<p>Enter your desired filters below. No filters are required. To see a complete list of establishments, click submit.</p>
+<form method="GET" action="{{url_for('search')}}">
     <p><label>City:
     <input type="text" name="city"></label></p>
     <p><label>Country:
     <input type="text" name="country"></label></p>
-    <p><input type="submit" name="submit-btn" value="Submit"></p>
-</form>
-
-<h1>Search Establishments by Type</h1>
-<form method="POST" action="{{url_for('search_by_type')}}">
-    <label for="type">
-        <select name="type" id="type"required>
-        <option value="">Choose One</option>
+    <label for="type">Type:
+        <select name="type" id="type">
+        <option value="%">Choose One</option>
         <option value="Hotel">Hotel</option>
         <option value="Restaurant">Restaurant</option>
         <option value="Activity">Activity</option>
         </select></label>
+    <p><label>Average Price: <fieldset><legend>Price Level</legend>{% for stars in range(1,4) %}
+            <p><label class="avgprice">{% for i in range(0,stars) %} $ {%endfor %}
+                <input type="radio" name="avgprice" value="{{stars}}"></label></p>
+            {% endfor %}
+        </fieldset></label></p>
+    <p><label>Average Rating: <fieldset><legend>Minimum Average Rating</legend>{% for stars in range(1,6) %}
+            <p><label class="avgrating">{% for i in range(0,stars) %} ★ {%endfor %}
+                <input type="radio" name="avgrating" value="{{stars}}"></label></p>
+            {% endfor %}</fieldset></label></p>
     <p><input type="submit" name="submit-btn" value="Submit"></p>
 </form>
 {% endblock %}

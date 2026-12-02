@@ -1,17 +1,21 @@
 {% extends "establishment.html" %}
 {% block establishment_specific %}
+{% if activity %}
+<p><b>Activity Information:</b>
 {% if activity.outdoors %}
-<p> The activity is outdoors. </p>
+The activity is outdoors.
 {% endif %}
 {% if activity.student_discount %}
-<p> The activity offers a student discount. </p>
+The activity offers a student discount.
 {% endif %}
 {% if activity.ticket == 'Reservation required' %}
-<p> The activity requires reserved tickets ahead of time. </p>
+The activity requires reserved tickets ahead of time.
 {% elif activity.ticket == 'Ticket required' %}
-<p>The activity requires tickets.</p>
+The activity requires tickets.
 {% endif %}
 {% if activity.hours %}
-<p> The hours are: {{activity.hours}}. </p>
+ The hours are: {{activity.hours}}.
+{% endif %}
+</p>
 {% endif %}
 {% endblock %}

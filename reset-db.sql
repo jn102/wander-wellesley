@@ -24,7 +24,9 @@ CREATE TABLE `establishment` (
   `country` varchar(50),
   `city` varchar(50),
   `description` varchar(200),
-  `addedby` int
+  `addedby` int,
+  `avgprice` int,
+  `avgrating` float
 );
 
 CREATE TABLE `restaurant` (
