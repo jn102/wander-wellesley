@@ -15,12 +15,16 @@
 <nav>
   <ul>
     <li><a href="{{url_for('index')}}">Home</a></li>
+    {% if not session['uid'] %}
     <li><a href="{{url_for('login')}}">Login</a></li>
+    {% endif %}
+    <li><a href="{{url_for('search_form')}}">Search</a></li>
+    {% if session['uid'] %}
     <li><a href="{{url_for('add_establishment')}}">Add Establishment</a></li>
     <li><a href="{{url_for('add_itinerary')}}">Create <br> Itinerary</a></li>
     <li><a href="{{url_for('view_itineraries')}}">View <br> Itineraries</a></li>
-    <li><a href="{{url_for('search')}}">Search</a></li>
     <li><a href="{{url_for('logout')}}">Logout</a></li>
+    {% endif %}
   </ul>
 </nav>
 {% endblock %}
