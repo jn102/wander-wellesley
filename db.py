@@ -273,3 +273,11 @@ def search_establishments(conn, filters):
                     ORDER BY avgrating DESC''', 
                     [filters['city'], filters['country'], filters['type'], filters['avgprice'], filters['avgrating']])
         return curs.fetchall()
+def get_review_image(conn, rid):
+    with dbi.dict_cursor(conn) as curs:
+        numrows = curs.execute(
+                '''select image from review where rid = %s''',
+                [rid])
+        if numrows == 0:
+            return None
+        return curs.fetchone()
