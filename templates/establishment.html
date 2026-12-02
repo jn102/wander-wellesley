@@ -3,19 +3,19 @@
 {% block main_content %}
 <h1>{{establishment.name}}</h1>
 
-<p>{{establishment.name}} is a {{establishment.type}} 
-    in {{establishment.city}}, {{establishment.country}}</p>
+<p>{{establishment.name}} is a{% if establishment.type=='Activity' %}n {%endif%}
+    {{establishment.type | lower}} 
+    in {{establishment.city}}, {{establishment.country}}.</p>
 
-<h2>Description:</h2>
-<p>{{establishment.description}}</p>
+<p><b>Description:</b> {{establishment.description}}</p>
 
 {% if establishment.website %}
-<p><a href="{{establishment.website}}" target = "_blank">Website</a></p>
+<b><a href="{{establishment.website}}" target = "_blank">Website</a></b>
 {% endif %}
 
-<p>Average rating: {{ratings.r_avg}}</p>
+<p><b>Average rating:</b> {{establishment.avgrating}}</p>
 
-<p>Reported price level: {% if ratings.p_avg %}{{ '$' * ratings.p_avg}}
+<p><b>Reported price level:</b>{% if establishment.avgprice %}{{ '$' * establishment.avgprice}}
     {% else %} None {% endif %}
 </p>
 
@@ -30,5 +30,5 @@
 
 <p><a href="{{url_for('update_establishment', eid=establishment.eid)}}">Update Establishment</a></p>
 
-<form method="POST", action="{{url_for('delete_establishment', eid=establishment.eid)}}"><p><input type="submit" value="Delete Establishment"></p></form>
+<form method="POST" action="{{url_for('delete_establishment', eid=establishment.eid)}}"><p><input type="submit" value="Delete Establishment"></p></form>
 {% endblock %}
