@@ -215,7 +215,11 @@ def delete_establishment(conn, eid):
         conn.commit()
 
 def update_establishment(conn, eid, type, info):
-    '''Updates an establishment's website, name, and description.'''
+    '''Args: eid, the establishment ID; type, the establishment type; info, the new information about the 
+        establishment
+        Updates an establishment's website, name, and description. Calls a helper to update its type-specific
+        information.
+        Returns: nothing.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''UPDATE establishment SET website = %s, name = %s, description = %s
                         WHERE eid = %s''',
@@ -229,17 +233,20 @@ def update_establishment(conn, eid, type, info):
         conn.commit()
 
 def update_hotel(conn, eid, info):
+    '''Args: eid, the establishment ID; info, the new establishment values
+        Updates an existing hotel with (eid)'s information in the hotel table.
+        Returns: nothing.'''
     with dbi.dict_cursor(conn) as curs:
-        curs.execute('''INSERT INTO hotel (eid, gym, breakfast, pool, laundry, check_in_time, check_out_time)
-                        VALUES (%s, %s, %s, %s, %s) ON DUPLICATE KEY UPDATE
-                        hotel SET gym = %s, breakfast = %s, pool = %s, laundry = %s, check_in_time = %s,
-                            check_out_time = %s''',
-                        [eid, info['gym'], info['breakfast'], info['pool'], info['laundry'], info['checkin'],
-                         info['checkout'], info['gym'], info['breakfast'], info['pool'], info['laundry'], info['checkin'],
-                         info['checkout']])
+        curs.execute('''UPDATE hotel SET gym = %s, breakfast = %s, pool = %s, laundry = %s, check_in_time = %s,
+                            check_out_time = %s WHERE eid=%s''',
+                        [info['gym'], info['breakfast'], info['pool'], info['laundry'], info['checkin'],
+                         info['checkout'], eid])
         conn.commit()
 
 def update_restaurant(conn, eid, info):
+    '''Args: eid, the establishment ID; info, the new establishment values
+        Updates an existing restaurant with (eid)'s information in the restaurant table.
+        Returns: nothing.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''UPDATE restaurant SET cuisine = %s, reservations = %s, outdoor_seating = %s, 
                         credit_card = %s, hours = %s WHERE eid = %s''', [info['cuisine'], info['reservations'],
@@ -247,12 +254,13 @@ def update_restaurant(conn, eid, info):
         conn.commit()
 
 def update_actvity(conn, eid, info):
+    '''Args: eid, the establishment ID; info, the new establishment values
+        Updates an existing activity with (eid)'s information in the activity table.
+        Returns: nothing'''
     with dbi.dict_cursor(conn) as curs:
-        curs.execute('''INSERT INTO activity (eid, hours, outdoors, student_discount, ticket)
-                        VALUES (%s, %s, %s, %s, %s) ON DUPLICATE KEY UPDATE
-                        hours = %s, outdoors=%s, student_discount=%s, ticket=%s''', 
-                        [eid, info['hours'], info['outdoors'], info['student_discount'],
-                        info['ticket'], info['hours'], info['outdoors'], info['student_discount'], info['ticket']])
+        curs.execute('''UPDATE activity SET hours = %s, outdoors=%s, student_discount=%s, ticket=%s WHERE eid=%s''', 
+                        [info['hours'], info['outdoors'], info['student_discount'],
+                        info['ticket'], eid])
         conn.commit()
 
 def get_reviews(conn, eid):
