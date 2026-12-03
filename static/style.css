@@ -60,6 +60,11 @@ nav > ul > li {
     padding-right: 5px;
 }
 
+/* Override for the search form in the navbar */
+nav > ul > li:has(.navform) {
+    width: auto;
+}
+
 nav-links button, nav a {
     display: block;
     box-sizing: border-box; /* easier to make button and A the same size */
