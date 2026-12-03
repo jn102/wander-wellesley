@@ -1,28 +1,39 @@
 {% extends "base.html" %}
 {% block main_content %}
-<h1>Add more details about your activity:</h1>
-<form method="POST" action="{{url_for('add_activity', eid=eid)}}">
-    <p><label for="outdoors">Is it outdoors?</label>
-    <select name="outdoors">
-        <option value="None">Choose One</option>
+<h1>Add an Activity</h1>
+<form method="POST" action="{{url_for('add_activity')}}">
+    <p><label>Name:
+    <input type="text" name="name" required></label></p>
+    <p><label>Website:
+    <input type="text" name="website"></label></p>
+    <p><label>City:
+    <input type="text" name="city" required></label></p>
+    <p><label>Country:
+    <input type="text" name="country" required></label></p>
+    <p><label>Description:
+    <textarea name="description" id = "review" rows="10" cols="30"></textarea></label></p>
+    <p><label for="outdoors">Is it outdoors?
+    <select name="outdoors" id="outdoors">
+        <option value=-1>Choose One</option>
         <option value=1>Yes</option>
         <option value=0>No</option>
-        </select></p>
+        </select></label></p>
     <p><label for="student_discount">Is there a student discount?</label>
-    <select name="student_discount">
-        <option value="None">Choose One</option>
+    <select name="student_discount" id="student_discount">
+        <option value=-1>Choose One</option>
         <option value=1>Yes</option>
         <option value=0>No</option>
         </select></p>
     <p><label for="ticket">Do they require tickets?</label>
-    <select name="ticket">
+    <select name="ticket" id="ticket">
         <option value="None">Choose One</option>
         <option value='Reservation required'>Reservation Required</option>
         <option value='Ticket required'>Ticket Required</option>
-        <option value='None'>None Required</option>
+        <option value='None required'>None Required</option>
         </select></p>
-    <p><label for="hours">Hours:</label>
-    <input type="text" name="hours"></p>
+    <p><label>Hours:
+    <input type="text" name="hours"></label></p>
+    <input name="type" value="Activity" aria-label = "type" hidden>
     <p><input type="submit" name="submit-btn" value="Submit"></p>
 </form>
 {% endblock %}

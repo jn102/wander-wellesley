@@ -1,0 +1,25 @@
+{% extends "update-establishment.html" %}
+{% block type_specific %}
+<p><label for="cuisine">Cuisine:</label>
+    <input type="text" name="cuisine" value ={{restaurant['cuisine']}}></p>
+    <p><label for="reservations">Do they take reservations?</label>
+    <select name="reservations">
+        <option value=-1 {% if restaurant['reservations'] == -1 %}selected{% endif %}>Choose One</option>
+        <option value=1 {% if restaurant['reservations'] == 1 %}selected{% endif %}>Yes</option>
+        <option value=0 {% if restaurant['reservations'] == 0 %}selected{% endif %}>No</option>
+        </select></p>
+    <p><label for="outdoors">Do they have outdoor seating?</label>
+    <select name="outdoors">
+        <option value=-1 {% if restaurant['outdoors'] == -1 %}selected{% endif %}>Choose One</option>
+        <option value=1 {% if restaurant['outdoors'] == 1 %}selected{% endif %}>Yes</option>
+        <option value=0 {% if restaurant['outdoors'] == 0 %}selected{% endif %}>No</option>
+        </select></p>
+    <p><label for="credit">Do they take credit cards?</label>
+    <select name="credit">
+        <option value=-1 {% if restaurant['credit'] == -1 %}selected{% endif %}>Choose One</option>
+        <option value=1 {% if restaurant['credit'] == 1 %}selected{% endif %}>Yes</option>
+        <option value=0 {% if restaurant['credit'] == 0 %}selected{% endif %}>No</option>
+        </select></p>
+    <p><label for="hours">Hours:</label>
+    <input type="text" name="hours" value="{{restaurant['hours']}}"></p>
+{% endblock %}

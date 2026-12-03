@@ -1,21 +1,25 @@
 {% extends "establishment.html" %}
 {% block establishment_specific %}
-{% if hotel.gym %}
-<p> The hotel does offer a gym. </p>
+{% if hotel %}
+<p><b>Hotel Information:</b>
+{% if hotel.gym == 1%}
+ The hotel does offer a gym. 
 {% endif %}
-{% if hotel.breakfast %}
-<p> The hotel does offer free breakfast. </p>
+{% if hotel.breakfast == 1 %}
+ The hotel does offer free breakfast. 
 {% endif %}
-{% if hotel.pool %}
-<p> The hotel has a pool. </p>
+{% if hotel.pool == 1 %}
+ The hotel has a pool. 
 {% endif %}
-{% if hotel.laundry %}
-<p> The hotel offers laundry services. </p>
+{% if hotel.laundry == 1 %}
+ The hotel offers laundry services. 
 {% endif %}
 {% if hotel.check_in_time %}
-<p> Check-in time is {{hotel.check_in_time}}. </p>
+ Check-in time is {{hotel.check_in_time}}. 
 {% endif %}
 {% if hotel.check_out_time %}
-<p> Check-out time is {{hotel.check_out_time}}. </p>
+ Check-out time is {{hotel.check_out_time}}.
+{% endif %}
+</p>
 {% endif %}
 {% endblock %}

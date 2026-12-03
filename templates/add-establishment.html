@@ -2,9 +2,8 @@
 {% block main_content %}
 <h1>Add an Establishment</h1>
 <p>You can add your establishment to an itinerary or leave a review by visiting its establishment page.</p>
+<p>What type of establishment would you like to add?</p>
 <form method="POST" action="{{url_for('add_establishment')}}">
-    <p><label>Name:
-    <input type="text" name="name" required></label></p>
     <p><label>Type:
     <select name="type" required>
         <option value="">Choose One</option>
@@ -12,14 +11,6 @@
         <option value="Restaurant">Restaurant</option>
         <option value="Activity">Activity</option>
         </select></label></p>
-    <p><label>Website:
-    <input type="text" name="website"></label></p>
-    <p><label>City:
-    <input type="text" name="city" required></label></p>
-    <p><label>Country:
-    <input type="text" name="country" required></label></p>
-    <p><label>Description:
-    <textarea name="description" id = "review" rows="10" cols="30"></textarea></label></p>
-    <p><input type="submit" name="submit-btn" value="Submit"></p>
+        <p><input type="submit" name="submit-btn" value="Submit"></p>
 </form>
 {% endblock %}

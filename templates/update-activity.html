@@ -1,0 +1,24 @@
+{% extends "update-establishment.html" %}
+{% block type_specific %}
+    <p><label>Is it outdoors?
+    <select name="outdoors">
+        <option value= -1 {% if activity['outdoors'] == None %}selected{% endif %}>Choose One</option>
+        <option value=1 {% if activity['outdoors'] == 1 %}selected{% endif %}>Yes</option>
+        <option value=0 {% if activity['outdoors'] == 0 %}selected{% endif %}>No</option>
+        </select></label></p>
+    <p><label>Is there a student discount?
+    <select name="student_discount">
+        <option value=-1 {% if activity['student_discount'] == -1 %}selected{% endif %}>Choose One</option>
+        <option value=1 {% if activity['student_discount'] == 1 %}selected{% endif %}>Yes</option>
+        <option value=0 {% if activity['student_discount'] == 0 %}selected{% endif %}>No</option>
+        </select></label></p>
+    <p><label>Do they require tickets?
+    <select name="ticket">
+        <option value="None" {% if activity['ticket'] == "None" %}selected{% endif %}>Choose One</option>
+        <option value='Reservation required' {% if activity['ticket'] == 'Reservation required' %}selected{% endif %} >Reservation Required</option>
+        <option value='Ticket required' {% if activity['ticket'] == 'Ticket required' %}selected{% endif %}>Ticket Required</option>
+        <option value='None required' {% if activity['ticket'] == 'None required' %}selected{% endif %}>None Required</option>
+        </select></label></p>
+    <p><label>Hours:
+    <input type="text" name="hours" value="{{activity['hours']}}"></label></p>
+{% endblock %}

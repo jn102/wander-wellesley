@@ -1,0 +1,31 @@
+{% extends "update-establishment.html" %}
+{% block type_specific %}
+<p><label for="gym">Do they have a gym?
+    <select name="gym" id="gym">
+        <option value=-1 {% if hotel['gym'] == -1 %}selected{% endif %}>Choose One</option>
+        <option value=1 {% if hotel['gym'] == 1 %}selected{% endif %}>Yes</option>
+        <option value=0 {% if hotel['gym'] == 0 %}selected{% endif %}>No</option>
+        </select></label></p>
+    <p><label for="breakfast">Do they have complimentary breakfast?
+    <select name="breakfast" id="breakfast">
+        <option value=-1 {% if hotel['breakfast'] == -1 %}selected{% endif %}>Choose One</option>
+        <option value=1 {% if hotel['breakfast'] == 1 %}selected{% endif %}>Yes</option>
+        <option value=0 {% if hotel['breakfast'] == 0 %}selected{% endif %}>No</option>
+        </select></label></p>
+    <p><label for="pool">Do they have a pool?
+    <select name="pool" id="pool">
+        <option value=-1 {% if hotel['pool'] == -1 %}selected{% endif %}>Choose One</option>
+        <option value=1 {% if hotel['pool'] == 1 %}selected{% endif %}>Yes</option>
+        <option value=0 {% if hotel['pool'] == 0 %}selected{% endif %}>No</option>
+        </select></label></p>
+    <p><label for="laundry">Do they have laundry available?
+    <select name="laundry" id="laundry">
+        <option value=-1 {% if hotel['laundry'] == -1 %}selected{% endif %}>Choose One</option>
+        <option value=1 {% if hotel['laundry'] == 1 %}selected{% endif %}>Yes</option>
+        <option value=0 {% if hotel['laundry'] == 0 %}selected{% endif %}>No</option>
+        </select></label></p>
+    <p><label>Check In Time:
+    <input type="text" name="checkin" value="{{hotel['check_in_time']}}"></label></p>
+    <p><label>Check Out Time:
+    <input type="text" name="checkout" value="{{hotel['check_out_time']}}"></label></p>
+{% endblock %}
