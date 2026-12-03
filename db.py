@@ -16,22 +16,6 @@ def get_establishment(conn, eid):
         else:
             return False
 
-def get_establishments(conn, city, country):
-    '''Returns all information about establishments in a particular city and country.'''
-    with dbi.dict_cursor(conn) as curs:
-        curs.execute('''SELECT eid, name, type, website, country, city, description, addedby
-                        FROM establishment
-                        WHERE city = %s AND country = %s;''', [city, country])
-        return curs.fetchall()
-
-def get_establishments_by_type(conn, type):
-    '''Returns all information about establishments of a particular type'''
-    with dbi.dict_cursor(conn) as curs:
-        curs.execute('''SELECT eid, name, type, website, country, city, description, addedby
-                        FROM establishment
-                        WHERE type = %s ;''', [type])
-        return curs.fetchall()
-
 def add_establishment(conn, info, uid):
     '''Adds an establishment to the table. Returns its eid.'''
     with dbi.dict_cursor(conn) as curs:
@@ -42,31 +26,37 @@ def add_establishment(conn, info, uid):
         conn.commit()
         return curs.lastrowid
 
-def add_restaurant(conn, eid, info):
+def add_restaurant(conn, info, uid):
     '''Adds a restaurant to the table.'''
+    eid = add_establishment(conn, info, uid)
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''INSERT INTO restaurant (eid, cuisine, reservations, outdoor_seating, credit_card, hours)
-                    VALUES (%s, %s, %s, %s, %s, %s) ON DUPLICATE KEY UPDATE eid=%s;''', 
+                    VALUES (%s, %s, %s, %s, %s, %s);''', 
                     [eid, info['cuisine'], info['reservations'], info['outdoors'],
-                             info['credit'], info['hours'], eid])
+                             info['credit'], info['hours']])
         conn.commit()
+    return eid
 
-def add_hotel(conn, eid, info):
+def add_hotel(conn, info, uid):
     '''Adds a hotel to the table.'''
+    eid = add_establishment(conn, info, uid)
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''INSERT INTO hotel (eid, gym, breakfast, pool, laundry, check_in_time, check_out_time)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s) ON DUPLICATE KEY UPDATE eid=%s''', 
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)''', 
                     [eid, info["gym"], info["breakfast"], info["pool"], info["laundry"],
-                             info["checkin"], info["checkout"], eid])
+                             info["checkin"], info["checkout"]])
         conn.commit()
+        return eid
 
-def add_activity(conn, eid, info):
+def add_activity(conn, info, uid):
     '''Adds an activity to the table.'''
+    eid = add_establishment(conn, info, uid)
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''INSERT INTO activity (eid, hours, outdoors, student_discount, ticket)
-                    VALUES (%s, %s, %s, %s, %s) ON DUPLICATE KEY UPDATE eid=%s''', 
-                    [eid, info["hours"], info["outdoors"], info["student_discount"], info["ticket"], eid])
+                    VALUES (%s, %s, %s, %s, %s)''', 
+                    [eid, info["hours"], info["outdoors"], info["student_discount"], info["ticket"]])
         conn.commit()
+        return eid
 
 def add_account(conn, email, name, password):
     '''Adds an account to the table. Returns the user ID.'''
@@ -99,18 +89,26 @@ def add_itinerary(conn, info, uid):
         conn.commit()
         return curs.lastrowid
         
-def get_establishment_info(conn, eid):
+def get_establishment_info(conn, eid, type=None):
     '''Gets all information about an establishment by eid.'''
     with dbi.dict_cursor(conn) as curs:
-        curs.execute('''select eid, name, type, website, country, city, description, addedby, avgrating, avgprice
+        if type is None:
+            curs.execute('''select eid, name, type, website, country, city, description, addedby, avgrating, avgprice
                         from establishment
                         where eid = %s''',
                         [eid])
+        else:
+            # used for update-establishment, where type is provided
+            curs.execute('''select eid, name, type, website, country, city, description, addedby, avgrating, avgprice
+                        from establishment
+                        where eid = %s
+                        and type = %s''',
+                        [eid, type])
         return curs.fetchone()
 
 def get_hotel_info(conn, eid):
     with dbi.dict_cursor(conn) as curs:
-        curs.execute('''SELECT eid, gym, breakfast, pool, laundry, check_in_time, check_out_time
+        curs.execute('''SELECT gym, breakfast, pool, laundry, check_in_time, check_out_time
                         FROM hotel 
                         WHERE eid = %s''', [eid])
         return curs.fetchone()
@@ -216,12 +214,45 @@ def delete_establishment(conn, eid):
         curs.execute('''DELETE FROM establishment WHERE eid=%s''', [eid])
         conn.commit()
 
-def update_establishment(conn, eid, info):
+def update_establishment(conn, eid, type, info):
     '''Updates an establishment's website, name, and description.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''UPDATE establishment SET website = %s, name = %s, description = %s
                         WHERE eid = %s''',
-                     [info['website'], info['name'], info['description'], eid] )
+                     [info['website'], info['name'], info['description'], eid])
+        if type == 'Hotel':
+            update_hotel(conn, eid, info)
+        elif type == 'Restaurant':
+            update_restaurant(conn, eid, info)
+        elif type == 'Activity':
+            update_actvity(conn, eid, info)
+        conn.commit()
+
+def update_hotel(conn, eid, info):
+    with dbi.dict_cursor(conn) as curs:
+        curs.execute('''INSERT INTO hotel (eid, gym, breakfast, pool, laundry, check_in_time, check_out_time)
+                        VALUES (%s, %s, %s, %s, %s) ON DUPLICATE KEY UPDATE
+                        hotel SET gym = %s, breakfast = %s, pool = %s, laundry = %s, check_in_time = %s,
+                            check_out_time = %s''',
+                        [eid, info['gym'], info['breakfast'], info['pool'], info['laundry'], info['checkin'],
+                         info['checkout'], info['gym'], info['breakfast'], info['pool'], info['laundry'], info['checkin'],
+                         info['checkout']])
+        conn.commit()
+
+def update_restaurant(conn, eid, info):
+    with dbi.dict_cursor(conn) as curs:
+        curs.execute('''UPDATE restaurant SET cuisine = %s, reservations = %s, outdoor_seating = %s, 
+                        credit_card = %s, hours = %s WHERE eid = %s''', [info['cuisine'], info['reservations'],
+                        info['outdoors'], info['credit'], info['hours'], eid])
+        conn.commit()
+
+def update_actvity(conn, eid, info):
+    with dbi.dict_cursor(conn) as curs:
+        curs.execute('''INSERT INTO activity (eid, hours, outdoors, student_discount, ticket)
+                        VALUES (%s, %s, %s, %s, %s) ON DUPLICATE KEY UPDATE
+                        hours = %s, outdoors=%s, student_discount=%s, ticket=%s''', 
+                        [eid, info['hours'], info['outdoors'], info['student_discount'],
+                        info['ticket'], info['hours'], info['outdoors'], info['student_discount'], info['ticket']])
         conn.commit()
 
 def get_reviews(conn, eid):
