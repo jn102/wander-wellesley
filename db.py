@@ -1,10 +1,13 @@
 '''Provides database functions for the Wander Wellesley app, in the wanderw_db database.
+    All functions accept an argument conn; this is a connection to the wanderw_db database.
     Authors: Julia Niemann and Katie Emerson
     Date: Nov 23 2026'''
 import cs304dbi as dbi
 
 def get_establishment(conn, eid):
-    '''Returns true if an establishment exists by eid.'''
+    '''Args: eid : int, the ID of the establishment.
+        Checks if an establishment with eid exists.
+        Returns: True if the establishemnt exists, False otherwise.'''
     with dbi.dict_cursor(conn) as curs:
         query = '''SELECT eid FROM establishment WHERE eid=%s'''
         curs.execute(query, [eid])
@@ -241,8 +244,9 @@ def search_establishments(conn, filters):
                                 FROM establishment
                                 WHERE city LIKE %s
                                 AND country LIKE %s
-                                AND type LIKE %s''', 
-                                [filters['city'], filters['country'], filters['type']])
+                                AND type LIKE %s
+                                AND name LIKE %s''', 
+                                [filters['city'], filters['country'], filters['type'], filters['name']])
         elif 'avgprice' not in filters:
             # then avgrating is in filters
             curs.execute('''SELECT eid, name, type, website, country, city, description, addedby
@@ -250,9 +254,11 @@ def search_establishments(conn, filters):
                                 WHERE city LIKE %s
                                 AND country LIKE %s
                                 AND type LIKE %s
+                                AND name LIKE %s
                                 AND avgrating >= %s
                                 ORDER BY avgrating DESC''', 
-                                [filters['city'], filters['country'], filters['type'], filters['avgrating']])
+                                [filters['city'], filters['country'], filters['type'], filters['name'],
+                                 filters['avgrating']])
         elif 'avgrating' not in filters:
             # then avgprice is in filters
             curs.execute('''SELECT eid, name, type, website, country, city, description, addedby
@@ -260,19 +266,24 @@ def search_establishments(conn, filters):
                                 WHERE city LIKE %s
                                 AND country LIKE %s
                                 AND type LIKE %s
+                                AND name LIKE %s
                                 AND (avgprice = %s)''', 
-                                [filters['city'], filters['country'], filters['type'], filters['avgprice']])
+                                [filters['city'], filters['country'], filters['type'], filters['name'],
+                                 filters['avgprice']])
         else:
             curs.execute('''SELECT eid, name, type, website, country, city, description, addedby
                     FROM establishment
                     WHERE city LIKE %s
                     AND country LIKE %s
                     AND type LIKE %s
+                    AND name LIKE %S
                     AND (avgprice = %s)
                     AND (avgrating >= %s)
                     ORDER BY avgrating DESC''', 
-                    [filters['city'], filters['country'], filters['type'], filters['avgprice'], filters['avgrating']])
+                    [filters['city'], filters['country'], filters['type'], filters['name'], 
+                     filters['avgprice'], filters['avgrating']])
         return curs.fetchall()
+
 def get_review_image(conn, rid):
     with dbi.dict_cursor(conn) as curs:
         numrows = curs.execute(

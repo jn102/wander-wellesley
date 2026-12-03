@@ -2,8 +2,13 @@
 
 {% block main_content %}
 <h1>Search Establishments</h1>
-<p>Enter your desired filters below. No filters are required. To see a complete list of establishments, click submit.</p>
+<p>Enter your desired filters below. No filters are required. To see a complete list of establishments, click submit.
+    Partial names for establishments are accepted.
+</p>
 <form method="GET" action="{{url_for('search')}}">
+    <p><label>Name:
+        <input type="text" name="name">
+    </label></p>
     <p><label>City:
     <input type="text" name="city"></label></p>
     <p><label>Country:

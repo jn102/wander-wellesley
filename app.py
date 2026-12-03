@@ -322,6 +322,11 @@ def search():
         filters['city'] = '%'
     if 'country' not in filters or filters['country'] == "": # country blank, or out of query string altogether
         filters['country'] = '%'
+    if 'name' not in filters or filters['name'] == "": # name left blank, or out of query altogether
+        filters['name'] = '%'
+    else:
+        # for partial name matches
+        filters['name'] = f"%{filters['name']}%"
     if 'type' not in filters: # type will default to '%' if left at "choose one", so this is just if it's left out
         filters['type'] = '%'
     with dbi.connect() as conn:
