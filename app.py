@@ -205,7 +205,7 @@ def add_review(eid):
         if 'uid' not in session:
             flash('you must be logged in') 
             return redirect(url_for('login'))
-        if not db.get_establishment(eid):
+        if not db.get_establishment(conn, eid):
             flash('Establishment does not exist.')
             return redirect(url_for('index'))
         if request.method == 'GET':
@@ -216,7 +216,16 @@ def add_review(eid):
             price = request.form.get('price')
             body = request.form.get('comments')
             date_visited = request.form.get('date_visited')
-            db.add_review(conn, eid, user, stars, price, body, date_visited)
+            rid = db.add_review(conn, eid, user, stars, price, body, date_visited)
+            if request.files['pic']:
+                f = request.files['pic']
+                user_filename = f.filename
+                ext = user_filename.split('.')[-1]
+                filename = secure_filename(f'review{rid}.{ext}')
+                pathname = os.path.join(app.config['UPLOADS'],filename)
+                f.save(pathname)
+                os.chmod(pathname, 0o444)
+                db.add_review_image(conn, filename, rid)
             return redirect(url_for('view_establishment', eid=eid))
 
 @app.route('/establishment/<eid>')
