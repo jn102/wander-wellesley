@@ -331,3 +331,12 @@ def get_review_image(conn, rid):
         if numrows == 0:
             return None
         return curs.fetchone()
+
+def add_review_image(conn, filename, rid):
+    '''Adds an image to the given review'''
+    with dbi.dict_cursor(conn) as curs:
+        curs.execute('''UPDATE review 
+                        SET image = %s
+                        WHERE rid = %s''', 
+                        [filename, rid])
+        conn.commit()
