@@ -2,16 +2,22 @@
 {% block establishment_specific %}
 {% if activity %}
 <p><b>Activity Information:</b>
-{% if activity.outdoors %}
+{% if activity.outdoors == 1 %}
 The activity is outdoors.
+{% elif activity.outdoors == 0 %}
+The activity is not outdoors.
 {% endif %}
-{% if activity.student_discount %}
+{% if activity.student_discount == 1 %}
 The activity offers a student discount.
+{% elif activity.student_discount == 0 %}
+The activity does not offer a student discount.
 {% endif %}
 {% if activity.ticket == 'Reservation required' %}
 The activity requires reserved tickets ahead of time.
 {% elif activity.ticket == 'Ticket required' %}
 The activity requires tickets.
+{% elif activity.ticket == 'None required' %}
+The activity does not require tickets.
 {% endif %}
 {% if activity.hours %}
  The hours are: {{activity.hours}}.

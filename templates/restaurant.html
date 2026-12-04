@@ -1,18 +1,22 @@
 {% extends "establishment.html" %}
 {% block establishment_specific %}
+{% if restaurant %}
+<p><b>Restaurant Information:</b>
 {% if restaurant.cuisine %}
-<p> The cuisine is {{restaurant.cuisine}}. </p>
+ The cuisine is {{restaurant.cuisine}}. 
 {% endif %}
 {% if restaurant.reservations %}
-<p> The restaurant does take reservations. </p>
+ The restaurant does take reservations. 
 {% endif %}
 {% if restaurant.outdoor_seating %}
-<p> The restaurant has outdoor seating. </p>
+ The restaurant has outdoor seating. 
 {% endif %}
 {% if restaurant.credit_card %}
-<p> The restaurant takes credit cards. </p>
+ The restaurant takes credit cards. 
 {% endif %}
 {% if restaurant.hours %}
-<p> The hours are: {{restaurant.hours}}. </p>
+ The hours are: {{restaurant.hours}}. 
 {% endif %}
+{% endif %}
+</p>
 {% endblock %}

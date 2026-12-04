@@ -51,6 +51,7 @@ nav ul {
     list-style-type: none;
     margin: 0px;
     padding: 0px;
+    align-items: center;
 }
 
 nav > ul > li {
@@ -59,7 +60,12 @@ nav > ul > li {
     padding-right: 5px;
 }
 
-nav button, nav a {
+/* Override for the search form in the navbar */
+nav > ul > li:has(.navform) {
+    width: auto;
+}
+
+nav-links button, nav a {
     display: block;
     box-sizing: border-box; /* easier to make button and A the same size */
     width: 100%;
@@ -98,4 +104,3 @@ nav button:hover, button:focus, nav a:hover, nav a:focus {
     border-radius: 8px;
     padding: 10px;
 }
-
