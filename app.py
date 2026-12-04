@@ -36,6 +36,11 @@ def index():
     Returns: Homepage.'''
     return render_template('main.html', page_title='Home Page')
 
+@app.errorhandler(413)
+def too_large(e):
+    flash("File too large, maxixmum upload size is 2 MB")
+    return redirect('index')
+
 @app.route('/add-establishment/', methods = ["GET", "POST"])
 def add_establishment():
     '''Args: None.
