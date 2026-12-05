@@ -25,11 +25,9 @@
     {% endif %}
     <li><a href="{{url_for('search_form')}}">Advanced <br> Search</a></li>
     <li><a href="{{url_for('search_itineraries')}}">Search <br> Itineraries</a></li>
-    <div class = navsearch>
     <li><form class="navform" action="{{url_for('search')}}" method="GET">
     <input type="text" name="name" aria-label="Search" placeholder="establishment name">
     <button type="submit">Search</button></form></li>
-  </div>
   </ul>
 </nav>
 {% endblock %}
