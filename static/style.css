@@ -104,3 +104,45 @@ nav button:hover, button:focus, nav a:hover, nav a:focus {
     border-radius: 8px;
     padding: 10px;
 }
+
+input[type = "text"]{
+    border-radius: 8px;
+    border-width: 1.5px;
+    border-color: navy;
+    border-style: solid;
+}
+
+input[type = "password"]{
+    border-radius: 8px;
+    border-width: 1.5px;
+    border-color: navy;
+    border-style: solid;
+}
+
+textarea{
+    border-radius: 8px;
+    border-width: 1.5px;
+    border-color: navy;
+    border-style: solid;
+}
+
+.navsearch{
+    border: 2px solid #0142A4;
+    border-radius: 25px;
+    padding: 10px;
+}
+
+button{
+    background-color: #0142A4;
+    color: white;
+    border: 2px solid #0142A4;
+    border-radius: 8px;
+}
+
+input[type="submit"],
+button[type="submit"] {
+    background-color: #0142A4;
+    color: white;
+    border: 2px solid #0142A4;
+    border-radius: 8px;
+}

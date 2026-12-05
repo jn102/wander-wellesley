@@ -38,8 +38,8 @@ def index():
 
 @app.errorhandler(413)
 def too_large(e):
-    flash("File too large, maxixmum upload size is 2 MB")
-    return redirect('index')
+    flash("File too large, maximum upload size is 2 MB")
+    return redirect(url_for('index'))
 
 @app.route('/add-establishment/', methods = ["GET", "POST"])
 def add_establishment():
@@ -143,17 +143,13 @@ def add_itinerary():
 @app.route('/itinerary/<iid>')
 def itinerary(iid):
     '''Args: iid : int, the ID for the itinerary.
-        View an existing itinerary based on its iid. You must be logged in, and it must be your itinerary.
+        View an existing itinerary based on its iid
         Returns: the view-itinerary page for that itinerary. on login error, redirects to the login page.'''
-    if 'uid' not in session:
-        flash('You must be logged in.')
-        return redirect(url_for('login'))
     with dbi.connect() as conn:
-        uid = session['uid']
-        info, places = db.get_itinerary_info(conn, iid, uid)
+        info, places = db.get_itinerary_info(conn, iid)
         if not info:
-            flash('You can only view itineraries you created.')
-            return redirect(url_for('view_itineraries'))
+            flash('No itinerary with that id')
+            return redirect(url_for('index'))
         return render_template('view-itinerary.html', itinerary=info, 
                                places=places, page_title = info['name'])
 
@@ -494,7 +490,42 @@ def review_pic(rid):
             return redirect(url_for('index'))
         return send_from_directory(app.config['UPLOADS'],result['image'])
     
-  
+@app.route('/search-itineraries/') 
+def search_itineraries():
+    '''An endpoint to render the search itineraries form
+    args: none
+    Returns: renders template for the search itineraries form'''
+    return render_template('search-itinerary.html', page_title='Itinerary Search')
+
+@app.route('/itinerary-search/') 
+def itinerary_search():
+    '''Args: None.
+        Handles a form for search for itineraries. Login not required.
+        If you go to this page without submitting the form, then you will get a list of all 
+        itineraries. You can submit the form with incomplete (including no) input and you 
+        will still get search results.
+        Returns: A page with a list of search results. The page will tell you if no results are found.
+        '''
+    filters = request.args.copy() # to make it mutable
+    # The below filters are the REQUIRED ones for the SQL query to run at all. So, we set defaults for those.
+    if 'city' not in filters or filters['city'] == "": # city left blank, or out of query string altogether
+        filters['city'] = '%'
+    if 'country' not in filters or filters['country'] == "": # country blank, or out of query string altogether
+        filters['country'] = '%'
+    if 'name' not in filters or filters['name'] == "": # name left blank, or out of query altogether
+        filters['name'] = '%'
+    else:
+        # for partial name matches
+        filters['name'] = f"%{filters['name']}%"
+    if filters['season'] == 'None': # type will default to '%' if left at "choose one", so this is just if it's left out
+        filters['season'] = '%'
+    with dbi.connect() as conn:
+        itineraries = db.search_itineraries(conn, filters)
+        if len(itineraries) == 1:
+            return redirect(url_for("itinerary", iid=itineraries[0]['iid']))
+        return render_template('search-itinerary-results.html', itineraries=itineraries, 
+                                           page_title = f"Itinerary Search Results")
+
 
 if __name__ == '__main__':
     import sys, os
