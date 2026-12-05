@@ -153,14 +153,14 @@ def update_establishment_rating_price(conn, eid):
                      [avgrating, avgprice, eid])
         conn.commit()
     
-def get_itinerary_info(conn, iid, uid):
+def get_itinerary_info(conn, iid):
     '''Returns information about an itinerary (dict) and a list of places
         associated with that itinerary (dict) by iid.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''select user, iid, country, city, season, name 
                         from itinerary
-                        where iid = %s and user = %s''',
-                        [iid, uid])
+                        where iid = %s''',
+                        [iid])
         info = curs.fetchone()
         if not info:
             return None, None
@@ -315,13 +315,27 @@ def search_establishments(conn, filters):
                     WHERE city LIKE %s
                     AND country LIKE %s
                     AND type LIKE %s
-                    AND name LIKE %S
+                    AND name LIKE %s
                     AND (avgprice = %s)
                     AND (avgrating >= %s)
                     ORDER BY avgrating DESC''', 
                     [filters['city'], filters['country'], filters['type'], filters['name'], 
                      filters['avgprice'], filters['avgrating']])
         return curs.fetchall()
+
+def search_itineraries(conn, filters):
+    '''Searches itineraries based on city, country, name, and season.
+        Accepts incomplete submissions (i.e. leaving filters out)'''
+    with dbi.dict_cursor(conn) as curs:
+        print(filters)
+        curs.execute('''SELECT iid, country, city, season, name
+                FROM itinerary
+                WHERE city LIKE %s
+                AND country LIKE %s
+                AND season LIKE %s
+                AND name LIKE %s''', 
+                [filters['city'], filters['country'], filters['season'], filters['name']])
+    return curs.fetchall()
 
 def get_review_image(conn, rid):
     with dbi.dict_cursor(conn) as curs:

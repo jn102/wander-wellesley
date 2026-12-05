@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block main_content %}
+<h1>Search Itineraries</h1>
+<p>Enter your desired filters below. No filters are required. To see a complete list of itineraries, click submit.
+    Partial names for itineraries are accepted.
+</p>
+<form method="GET" action="{{url_for('itinerary_search')}}">
+    <p><label>Name:
+        <input type="text" name="name">
+    </label></p>
+    <p><label>City:
+    <input type="text" name="city"></label></p>
+    <p><label>Country:
+    <input type="text" name="country"></label></p>
+    <p><label>Season
+    <select name="season">
+        <option value="None">Choose One</option>
+        <option value="Summer">Summer</option>
+        <option value="Spring">Spring</option>
+        <option value="Fall">Fall</option>
+        <option value="Winter">Winter</option>
+        </select></label></p>
+    <p><input type="submit" name="submit-btn" value="Submit"></p>
+</form>
+{% endblock %}
