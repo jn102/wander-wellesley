@@ -7,7 +7,10 @@
     <p><label>Website:
     <input type="text" name="website"></label></p>
     <p><label>City:
-        <input list="country" name="country" class="datalist-input" >
+        <input type="text" name="city" required>
+    </label></p>
+    <p><label>Country:
+    <input list="country" name="country" class="datalist-input" >
         <datalist id="country">
             <option value="Afghanistan" >
                 <option value="Albania" >
@@ -208,10 +211,7 @@
                 <option value="Yemen" >
                 <option value="Zambia" >
                 <option value="Zimbabwe" >
-        </datalist>
-    </label></p>
-    <p><label>Country:
-    <input type="text" name="country" required></label></p>
+        </datalist></label></p>
     <p><label>Description:
     <textarea name="description" id = "review" rows="10" cols="30"></textarea></label></p>
     <p><label for="outdoors">Is it outdoors?

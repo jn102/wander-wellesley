@@ -6,7 +6,7 @@
 <ol>
 {%for i in itineraries%}
 <li><a href = "{{url_for('itinerary', iid = i.iid)}}">{{i.name}}</a> 
-    is an intinerary for {{i.season}}
+    is an itinerary for {{i.season}}
     in {{i.city}}, {{i.country}}</li>
 {% endfor %}
 </ol>
