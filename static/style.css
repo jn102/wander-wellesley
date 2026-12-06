@@ -126,6 +126,13 @@ textarea{
     border-style: solid;
 }
 
+.datalist-input{
+    border-radius: 8px;
+    border-width: 1.5px;
+    border-color: navy;
+    border-style: solid;
+}
+
 .navform{
     border: 2px solid #0142A4;
     border-radius: 25px;
