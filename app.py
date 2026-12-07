@@ -349,8 +349,6 @@ def login():
         if POST - if the email submitted doesn't have an account, redirect to create account
                   if the login information is incorrect, redirect to home
                   if the login is successful, redirect to home'''
-    '''Logs in the user, as long as they have the right password.
-        Sets the uid, name, and logged_in fields in the session.'''
     with dbi.connect() as conn:
         if 'uid' in session:
             flash("You are already logged in.")
