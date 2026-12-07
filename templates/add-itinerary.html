@@ -5,9 +5,9 @@
     visiting an establishment page and selecting "Add to Itinerary".</p>
 <form method="POST" action="{{url_for('add_itinerary')}}">
     <p><label>What city is your itinerary in?
-    <input type="text" name="city"></label></p>
+    <input type="text" name="city" required></label></p>
     <p><label>What country is your itinerary in?
-    <input list="country" name="country" class="datalist-input" >
+    <input list="country" name="country" class="datalist-input" required>
         <datalist id="country">
             <option value="Afghanistan" >
                 <option value="Albania" >
@@ -210,7 +210,7 @@
                 <option value="Zimbabwe" >
         </datalist></label></p>
     <p><label>What season is your itinerary for?
-    <select name="season">
+    <select name="season" required>
         <option value="None">Choose One</option>
         <option value="Summer">Summer</option>
         <option value="Spring">Spring</option>
@@ -218,7 +218,7 @@
         <option value="Winter">Winter</option>
         </select></label></p>
     <p><label>What do you want to name your itinerary?
-    <input type="text" name="name"></label></p>
+    <input type="text" name="name" required></label></p>
     <p><input type="submit" name="submit-btn" value="Submit"></p>
 </form>
 {% endblock %}
