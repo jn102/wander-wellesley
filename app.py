@@ -38,7 +38,11 @@ def index():
 
 @app.errorhandler(413)
 def too_large(e):
-    flash("File too large, maximum upload size is 2 MB")
+    '''Args: e, the error message.
+        Handles the error when a file uploaded to a review is too large.
+        It redirects directly to the homepage. The review is not added.
+        Returns: redirect to home'''
+    flash("File too large, maximum upload size is 2 MB. Review failed.")
     return redirect(url_for('index'))
 
 @app.route('/add-establishment/', methods = ["GET", "POST"])
@@ -432,8 +436,7 @@ def delete_establishment(eid):
             flash('You must be logged in to delete an establishment.')
             return redirect(url_for('login'))
     with dbi.connect() as conn:
-        establishment = db.get_establishment_info(conn, eid)
-        if not establishment:
+        if not db.get_establishment(conn, eid):
             flash('Establishment does not exist')
         else:
             db.delete_establishment(conn, eid)

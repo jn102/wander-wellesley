@@ -217,7 +217,11 @@ def get_itinerary_info(conn, iid):
         return info, places
 
 def get_itineraries(conn, uid, city, country):
-    '''Returns iid and name for all itineraries in the database for given user.'''
+    '''Args: uid, the user's ID; city, the city of the itinerary;
+            country, the country of the itinerary
+        Gets list of itineraries owned by a user in a certain location
+        Returns: details about itineraries owned by the given user
+                and in the specified city and country'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''SELECT iid, name, city, country FROM 
                     itinerary WHERE user=%s AND city LIKE %s AND country LIKE %s''', 
@@ -225,14 +229,20 @@ def get_itineraries(conn, uid, city, country):
         return curs.fetchall()
 
 def add_to_itinerary(conn, iid, eid):
-    '''Adds an item to an itinerary by inserting into the visit table.'''
+    '''Args: iid, the itinerary's ID; eid, the establishment ID
+        Adds an item into the visit table. This effectively adds the establishment
+        with eid to the itinerary with iid. 
+        Returns: nothing.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''INSERT INTO visit(iid, eid) VALUES (%s, %s)''',
                      [iid, eid])
         conn.commit()
 
 def check_password(conn, email):
-    '''Gets uid, password hash, name for a user with given email'''
+    '''Args: email, the user's email address
+        Gets the password hash, uid, and name for a user with 
+        a given email address.
+        Returns: the user's id, password hash, and name'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''select uid, password_hash, name
                             FROM user
@@ -241,8 +251,13 @@ def check_password(conn, email):
         return curs.fetchone()
         
 def delete_establishment(conn, eid):
-    '''Deletes an establishment from the hotel/restaurant/activity tables
-        and the general establishment table by eid.'''
+    '''Args: eid, the establishment's ID
+        Deletes an establishment from the establishment table, as well as 
+        the specific type table (hotel, restaurant, activity)
+        Assumes that the establishment exists in the table; if it does not,
+        then this function will throw an error because curs.fetchone() will
+        be None.
+        Returns: nothing.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''SELECT type FROM establishment WHERE eid=%s''', [eid])
         type = curs.fetchone()['type']
@@ -250,7 +265,7 @@ def delete_establishment(conn, eid):
             curs.execute('''DELETE FROM hotel WHERE eid=%s''', [eid])
         elif type == 'Restaurant':
             curs.execute('''DELETE FROM restaurant WHERE eid=%s''', [eid])
-        else:
+        elif type == 'Activity':
             curs.execute('''DELETE FROM activity WHERE eid=%s''', [eid])
         conn.commit()
         curs.execute('''DELETE FROM establishment WHERE eid=%s''', [eid])
@@ -306,7 +321,12 @@ def update_actvity(conn, eid, info):
         conn.commit()
 
 def get_reviews(conn, eid):
-    '''gets all reviews for the given establishment'''
+    '''Args: eid, the establishment ID
+        Returns a list of reviews and their details for an establishment.
+        It includes the name of the user who created the review. All reviews
+        must have an associated user; if for some reason a review does not, it 
+        will be left out of this list.
+        Returns: a list of reviews for the establishment.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''SELECT  name, review_body, 
                         price, stars, image, date_added, 
@@ -317,8 +337,13 @@ def get_reviews(conn, eid):
         return curs.fetchall()
 
 def search_establishments(conn, filters):
-    '''Searches establishments based on city, country, type, average price, and average rating.
-        Accepts incomplete submissions (i.e. leaving filters out)'''
+    '''Args: filters, a list of filters to use when searching
+        Searches through establishments to find ones matching a list of filters.
+        City, country, type, and name are required, but they can be '%' to match
+        any value in that column. Avgprice and avgrating are optional. Avgprice
+        is always an integer value, and avgrating is the minimum allowed avgrating.
+        If avgrating is included, results are ordered by ascending avg rating.
+        Returns: a list of establishments and their details that match the filters.'''
     with dbi.dict_cursor(conn) as curs:
         if 'avgprice' not in filters and 'avgrating' not in filters:
             curs.execute('''SELECT eid, name, type, website, country, city, description, addedby
@@ -337,7 +362,7 @@ def search_establishments(conn, filters):
                                 AND type LIKE %s
                                 AND name LIKE %s
                                 AND avgrating >= %s
-                                ORDER BY avgrating DESC''', 
+                                ORDER BY avgrating''', 
                                 [filters['city'], filters['country'], filters['type'], filters['name'],
                                  filters['avgrating']])
         elif 'avgrating' not in filters:
@@ -360,14 +385,18 @@ def search_establishments(conn, filters):
                     AND name LIKE %s
                     AND (avgprice = %s)
                     AND (avgrating >= %s)
-                    ORDER BY avgrating DESC''', 
+                    ORDER BY avgrating''', 
                     [filters['city'], filters['country'], filters['type'], filters['name'], 
                      filters['avgprice'], filters['avgrating']])
         return curs.fetchall()
 
 def search_itineraries(conn, filters):
-    '''Searches itineraries based on city, country, name, and season.
-        Accepts incomplete submissions (i.e. leaving filters out)'''
+    '''Args: filters, the filters to search itineraries with
+        Searches itineraries based on city, country, and season. All
+        are required but a default value of '%' may be used for any filter
+        to match all itineraries (essentially equivalent to leaving a 
+        filter out)
+        Returns: all itineraries matching the filters.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''SELECT iid, country, city, season, name
                 FROM itinerary
@@ -379,9 +408,7 @@ def search_itineraries(conn, filters):
 
 def get_review_image(conn, rid):
     with dbi.dict_cursor(conn) as curs:
-        numrows = curs.execute(
-                '''select image from review where rid = %s''',
-                [rid])
+        numrows = curs.execute('''select image from review where rid = %s''', [rid])
         if numrows == 0:
             return None
         return curs.fetchone()
