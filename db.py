@@ -407,6 +407,12 @@ def search_itineraries(conn, filters):
     return curs.fetchall()
 
 def get_review_image(conn, rid):
+    '''Function to get the image filename for a given review
+        args: rid - id for the review
+        returns: if no review with that id returns None
+                otherwise returns dict with database value for the image column 
+                (None if no image in the database)
+                '''
     with dbi.dict_cursor(conn) as curs:
         numrows = curs.execute('''select image from review where rid = %s''', [rid])
         if numrows == 0:
@@ -414,7 +420,10 @@ def get_review_image(conn, rid):
         return curs.fetchone()
 
 def add_review_image(conn, filename, rid):
-    '''Adds an image to the given review'''
+    '''Adds an image to the given review (by putting the filename in the database)
+        args: filename - name of the image file
+              rid - id for the review
+        returns: nothing'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''UPDATE review 
                         SET image = %s
