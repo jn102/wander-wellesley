@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block main_content %}
+<h1>Add to Itinerary</h1>
+<p>You can only add this establishment to an itinerary in the same city and country.</p>
 <form method="POST" action="{{url_for('add_to_itinerary', eid=eid)}}">
     <p><label for="itinerary">What itinerary do you want to add to?</label>
-    <select name="itinerary">
+    <select name="itinerary" id="itinerary">
         <option value="None">Choose One</option>
         {% for itinerary in itineraries %}
         <option value={{itinerary.iid}}>{{itinerary.name}}</option>

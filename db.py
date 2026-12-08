@@ -1,12 +1,14 @@
 '''Provides database functions for the Wander Wellesley app, in the wanderw_db database.
     All functions accept an argument conn; this is a connection to the wanderw_db database.
     Authors: Julia Niemann and Katie Emerson
-    Date: Nov 23 2026'''
+    Date: Dec 7 2026'''
 import cs304dbi as dbi
 
 def get_establishment(conn, eid):
     '''Args: eid : int, the ID of the establishment.
-        Checks if an establishment with eid exists.
+        Checks if an establishment with eid exists. This
+        is used when no establishment information is needed, but 
+        we have to check if the establishment ID provided is a valid one.
         Returns: True if the establishemnt exists, False otherwise.'''
     with dbi.dict_cursor(conn) as curs:
         query = '''SELECT eid FROM establishment WHERE eid=%s'''
@@ -17,7 +19,11 @@ def get_establishment(conn, eid):
             return False
 
 def add_establishment(conn, info, uid):
-    '''Adds an establishment to the table. Returns its eid.'''
+    '''Args: info, the establishment's basic information (name, location, website, description),
+                and uid, the ID of the user adding the establishment.
+        A helper function which adds an establishment to the establishment table. This is used
+        only internally within db.py.
+        Returns: the establishment's ID in the establishment table.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''INSERT INTO establishment (name, type, website, country, city, description, addedby)
                     VALUES (%s, %s, %s, %s, %s, %s, %s);''', 
@@ -27,7 +33,9 @@ def add_establishment(conn, info, uid):
         return curs.lastrowid
 
 def add_restaurant(conn, info, uid):
-    '''Adds a restaurant to the table.'''
+    '''Args: info, the restaurant's information; uid, the ID for the user adding the establishment
+        Adds a restaurant to the establishment and restaurant tables.
+        Returns: the ID of the restaurant in the establishment table.'''
     eid = add_establishment(conn, info, uid)
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''INSERT INTO restaurant (eid, cuisine, reservations, outdoor_seating, credit_card, hours)
@@ -38,7 +46,9 @@ def add_restaurant(conn, info, uid):
     return eid
 
 def add_hotel(conn, info, uid):
-    '''Adds a hotel to the table.'''
+    '''Args: info, the hotel's information; uid, the ID for the user adding the establishment
+            Adds a hotel to the establishment and hotel tables.
+            Returns: the ID of the hotel in the establishment table.'''
     eid = add_establishment(conn, info, uid)
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''INSERT INTO hotel (eid, gym, breakfast, pool, laundry, check_in_time, check_out_time)
@@ -49,7 +59,9 @@ def add_hotel(conn, info, uid):
         return eid
 
 def add_activity(conn, info, uid):
-    '''Adds an activity to the table.'''
+    '''Args: info, the activity's information; uid, the ID for the user adding the establishment
+            Adds an activity to the establishment and activity tables.
+            Returns: the ID of the activity in the establishment table.'''
     eid = add_establishment(conn, info, uid)
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''INSERT INTO activity (eid, hours, outdoors, student_discount, ticket)
@@ -59,7 +71,9 @@ def add_activity(conn, info, uid):
         return eid
 
 def add_account(conn, email, name, password):
-    '''Adds an account to the table. Returns the user ID.'''
+    '''Args: email, the user's email; name, the user's name; password, the user's password hash
+        Adds an account to the user table. The password is passed as a hash, not in plaintext.
+        Returns: the ID of the user in the user table.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''INSERT INTO user(email, name, password_hash)
                                     VALUES(%s, %s, %s)''',
@@ -68,8 +82,9 @@ def add_account(conn, email, name, password):
         return curs.lastrowid
 
 def validate_email(conn, email):
-    '''Checks if an email is already in use with an account. Returns false if the email
-        is already in use, true otherwise.'''
+    '''Args: email, the email address from the user.
+        Checks if an email is valid for a new account (i.e. not already in the table)
+        Returns: False if the email exists in the table, True otherwise.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''select email from user
                         where email = %s''',
@@ -80,7 +95,10 @@ def validate_email(conn, email):
             return True
 
 def add_itinerary(conn, info, uid):
-    '''Adds an itinerary to the table. Returns its itinerary ID.'''
+    '''Args: info, the itinerary's information (location, season, name); uid,
+                the id of the user creating the itinerary.
+        Adds an itinerary to the itinerary table.
+        Returns: iid, the itinerary's ID in the table.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''INSERT INTO itinerary(city, country, season, name, user)
                        VALUES(%s, %s, %s, %s, %s)''',
@@ -90,7 +108,13 @@ def add_itinerary(conn, info, uid):
         return curs.lastrowid
         
 def get_establishment_info(conn, eid, type=None):
-    '''Gets all information about an establishment by eid.'''
+    '''Args: eid, the ID of the establishment in the table;
+                type, the type of the establishment (default None)
+        Gets an establishment's info by EID and optionally type.
+            Type is used only in the update-establishment methods, where 
+            the form will only work if the establishment ID and type specified match.
+        Returns: the eid, name, type, website, location, description,
+                    addedby, avgrating, and avgprice of the establishment.'''
     with dbi.dict_cursor(conn) as curs:
         if type is None:
             curs.execute('''select eid, name, type, website, country, city, description, addedby, avgrating, avgprice
@@ -107,13 +131,19 @@ def get_establishment_info(conn, eid, type=None):
         return curs.fetchone()
 
 def get_hotel_info(conn, eid):
+    '''Args: eid, the establishment ID
+        Fetches information about a hotel from the hotel table by eid.
+        Returns: all information about the hotel.'''
     with dbi.dict_cursor(conn) as curs:
-        curs.execute('''SELECT gym, breakfast, pool, laundry, check_in_time, check_out_time
+        curs.execute('''SELECT eid, gym, breakfast, pool, laundry, check_in_time, check_out_time
                         FROM hotel 
                         WHERE eid = %s''', [eid])
         return curs.fetchone()
 
 def get_restaurant_info(conn, eid):
+    '''Args: eid, the establishment ID
+        Fetches information about a restaurant from the restaurant table by eid.
+        Returns: all information about the restaurant.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''SELECT eid, cuisine, reservations, outdoor_seating, credit_card, hours 
                         FROM restaurant 
@@ -121,6 +151,9 @@ def get_restaurant_info(conn, eid):
         return curs.fetchone()
 
 def get_activity_info(conn, eid):
+    '''Args: eid, the establishment ID
+            Fetches information about an activity from the activity table by eid.
+            Returns: all information about the activity.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''SELECT eid, hours, outdoors, student_discount, ticket 
                         FROM activity 
@@ -128,7 +161,13 @@ def get_activity_info(conn, eid):
         return curs.fetchone()
 
 def add_review(conn, eid, user, stars, price, body, date_visited):
-    '''Adds a review to the table.'''
+    '''Args: eid, the establishment id; user, user ID; stars, the rating; 
+            price, the price level; body, the description of the review; date_visited,
+            the date the user visited.
+        Adds a review of an establishment. Records who submitted the review as well 
+        as the date it was submitted (via the CURRENT_DATE value in SQL). Updates the 
+        avg rating and avg price of the establishment in the establishment table.
+        Returns: the review ID in the review table.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''INSERT INTO review (eid, user, stars, price,
                     review_body, date_added, date_visited)
@@ -139,8 +178,11 @@ def add_review(conn, eid, user, stars, price, body, date_visited):
     return curs.lastrowid
 
 def update_establishment_rating_price(conn, eid):
-    '''Gets the average rating and price from the review table for 
-        an establishment by eid.'''
+    '''Args: eid
+        Calculates the average rating and average price level
+        from reviews about an establishment. Updates the avg values
+        in the table.
+        Returns: nothing.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''select AVG(stars) as r_avg, AVG(price) as p_avg 
                         from review
@@ -175,7 +217,11 @@ def get_itinerary_info(conn, iid):
         return info, places
 
 def get_itineraries(conn, uid, city, country):
-    '''Returns iid and name for all itineraries in the database for given user.'''
+    '''Args: uid, the user's ID; city, the city of the itinerary;
+            country, the country of the itinerary
+        Gets list of itineraries owned by a user in a certain location
+        Returns: details about itineraries owned by the given user
+                and in the specified city and country'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''SELECT iid, name, city, country FROM 
                     itinerary WHERE user=%s AND city LIKE %s AND country LIKE %s''', 
@@ -183,14 +229,20 @@ def get_itineraries(conn, uid, city, country):
         return curs.fetchall()
 
 def add_to_itinerary(conn, iid, eid):
-    '''Adds an item to an itinerary by inserting into the visit table.'''
+    '''Args: iid, the itinerary's ID; eid, the establishment ID
+        Adds an item into the visit table. This effectively adds the establishment
+        with eid to the itinerary with iid. 
+        Returns: nothing.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''INSERT INTO visit(iid, eid) VALUES (%s, %s)''',
                      [iid, eid])
         conn.commit()
 
 def check_password(conn, email):
-    '''Gets uid, password hash, name for a user with given email'''
+    '''Args: email, the user's email address
+        Gets the password hash, uid, and name for a user with 
+        a given email address.
+        Returns: the user's id, password hash, and name'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''select uid, password_hash, name
                             FROM user
@@ -199,8 +251,13 @@ def check_password(conn, email):
         return curs.fetchone()
         
 def delete_establishment(conn, eid):
-    '''Deletes an establishment from the hotel/restaurant/activity tables
-        and the general establishment table by eid.'''
+    '''Args: eid, the establishment's ID
+        Deletes an establishment from the establishment table, as well as 
+        the specific type table (hotel, restaurant, activity)
+        Assumes that the establishment exists in the table; if it does not,
+        then this function will throw an error because curs.fetchone() will
+        be None.
+        Returns: nothing.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''SELECT type FROM establishment WHERE eid=%s''', [eid])
         type = curs.fetchone()['type']
@@ -208,7 +265,7 @@ def delete_establishment(conn, eid):
             curs.execute('''DELETE FROM hotel WHERE eid=%s''', [eid])
         elif type == 'Restaurant':
             curs.execute('''DELETE FROM restaurant WHERE eid=%s''', [eid])
-        else:
+        elif type == 'Activity':
             curs.execute('''DELETE FROM activity WHERE eid=%s''', [eid])
         conn.commit()
         curs.execute('''DELETE FROM establishment WHERE eid=%s''', [eid])
@@ -264,7 +321,12 @@ def update_actvity(conn, eid, info):
         conn.commit()
 
 def get_reviews(conn, eid):
-    '''gets all reviews for the given establishment'''
+    '''Args: eid, the establishment ID
+        Returns a list of reviews and their details for an establishment.
+        It includes the name of the user who created the review. All reviews
+        must have an associated user; if for some reason a review does not, it 
+        will be left out of this list.
+        Returns: a list of reviews for the establishment.'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''SELECT  name, review_body, 
                         price, stars, image, date_added, 
@@ -275,8 +337,13 @@ def get_reviews(conn, eid):
         return curs.fetchall()
 
 def search_establishments(conn, filters):
-    '''Searches establishments based on city, country, type, average price, and average rating.
-        Accepts incomplete submissions (i.e. leaving filters out)'''
+    '''Args: filters, a list of filters to use when searching
+        Searches through establishments to find ones matching a list of filters.
+        City, country, type, and name are required, but they can be '%' to match
+        any value in that column. Avgprice and avgrating are optional. Avgprice
+        is always an integer value, and avgrating is the minimum allowed avgrating.
+        If avgrating is included, results are ordered by ascending avg rating.
+        Returns: a list of establishments and their details that match the filters.'''
     with dbi.dict_cursor(conn) as curs:
         if 'avgprice' not in filters and 'avgrating' not in filters:
             curs.execute('''SELECT eid, name, type, website, country, city, description, addedby
@@ -295,7 +362,7 @@ def search_establishments(conn, filters):
                                 AND type LIKE %s
                                 AND name LIKE %s
                                 AND avgrating >= %s
-                                ORDER BY avgrating DESC''', 
+                                ORDER BY avgrating''', 
                                 [filters['city'], filters['country'], filters['type'], filters['name'],
                                  filters['avgrating']])
         elif 'avgrating' not in filters:
@@ -318,36 +385,45 @@ def search_establishments(conn, filters):
                     AND name LIKE %s
                     AND (avgprice = %s)
                     AND (avgrating >= %s)
-                    ORDER BY avgrating DESC''', 
+                    ORDER BY avgrating''', 
                     [filters['city'], filters['country'], filters['type'], filters['name'], 
                      filters['avgprice'], filters['avgrating']])
         return curs.fetchall()
 
 def search_itineraries(conn, filters):
-    '''Searches itineraries based on city, country, name, and season.
-        Accepts incomplete submissions (i.e. leaving filters out)'''
+    '''Args: filters, the filters to search itineraries with
+        Searches itineraries based on city, country, and season. All
+        are required but a default value of '%' may be used for any filter
+        to match all itineraries (essentially equivalent to leaving a 
+        filter out)
+        Returns: all itineraries matching the filters.'''
     with dbi.dict_cursor(conn) as curs:
-        print(filters)
         curs.execute('''SELECT iid, country, city, season, name
                 FROM itinerary
                 WHERE city LIKE %s
                 AND country LIKE %s
-                AND season LIKE %s
-                AND name LIKE %s''', 
-                [filters['city'], filters['country'], filters['season'], filters['name']])
+                AND season LIKE %s''', 
+                [filters['city'], filters['country'], filters['season']])
     return curs.fetchall()
 
 def get_review_image(conn, rid):
+    '''Function to get the image filename for a given review
+        args: rid - id for the review
+        returns: if no review with that id returns None
+                otherwise returns dict with database value for the image column 
+                (None if no image in the database)
+                '''
     with dbi.dict_cursor(conn) as curs:
-        numrows = curs.execute(
-                '''select image from review where rid = %s''',
-                [rid])
+        numrows = curs.execute('''select image from review where rid = %s''', [rid])
         if numrows == 0:
             return None
         return curs.fetchone()
 
 def add_review_image(conn, filename, rid):
-    '''Adds an image to the given review'''
+    '''Adds an image to the given review (by putting the filename in the database)
+        args: filename - name of the image file
+              rid - id for the review
+        returns: nothing'''
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''UPDATE review 
                         SET image = %s

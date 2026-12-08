@@ -1,6 +1,6 @@
 '''Runs Wander Wellesley, a travel website for college students.
     Authors: Katie Emerson, Julia Niemann
-    Date: Dec 2 2026'''
+    Date: Dec 7 2026'''
 from flask import (Flask, render_template, make_response, url_for, request,
                    redirect, flash, session, send_from_directory, jsonify)
 from werkzeug.utils import secure_filename
@@ -38,7 +38,11 @@ def index():
 
 @app.errorhandler(413)
 def too_large(e):
-    flash("File too large, maximum upload size is 2 MB")
+    '''Args: e, the error message.
+        Handles the error when a file uploaded to a review is too large.
+        It redirects directly to the homepage. The review is not added.
+        Returns: redirect to home'''
+    flash("File too large, maximum upload size is 2 MB. Review failed.")
     return redirect(url_for('index'))
 
 @app.route('/add-establishment/', methods = ["GET", "POST"])
@@ -265,8 +269,10 @@ def view_establishment(eid):
 def add_to_itinerary(eid):
     '''Args: eid : int, the ID for the establishment.
         Renders the form to add the establishment with EID to an itinerary owned by the logged in 
-        user for the same city and country as the establishment. City and country must be an exact match.
-        United States and USA are considered two different countries. They are not, however, case sensitive.
+        user for the same city and country as the establishment. City and country must be an exact match
+        (though not case sensitive). For example, United States and USA are considered two different countries.
+        The form will recommend the valid country names, but the city names are up to the user.
+        You can only add to itineraries you created, though you can view all itineraries.
         Requires login.
         Returns: On GET, returns the add-to-itinerary form. If the user has no itineraries in this
                 location, they are redirected to add_itinerary to create an itinerary.
@@ -343,8 +349,6 @@ def login():
         if POST - if the email submitted doesn't have an account, redirect to create account
                   if the login information is incorrect, redirect to home
                   if the login is successful, redirect to home'''
-    '''Logs in the user, as long as they have the right password.
-        Sets the uid, name, and logged_in fields in the session.'''
     with dbi.connect() as conn:
         if 'uid' in session:
             flash("You are already logged in.")
@@ -373,7 +377,9 @@ def update_establishment(type, eid):
     '''Updates establishment information based on user input
         This includes generic information as well as type-specific 
         (e.g. hotel/activity/restaurant) information.
-
+        Any user can update any establishment, since our website relies
+        on a Wiki-like model for data. We don't want any establishment tied
+        to the activity of a single user.
         args:
             type: type of establishment you want to update
             eid: id of the establishment you want to update
@@ -417,7 +423,8 @@ def update_establishment(type, eid):
 def delete_establishment(eid):
     '''Deletes the specified establishment. A user must be logged in to delete an 
         establishment
-        
+        Any user can delete any establishment, ensuring that the data can be updated
+        regardless of whether the user who created it is still active on the site.
         args: 
             eid: id of the establishment you want to delete
             
@@ -427,8 +434,7 @@ def delete_establishment(eid):
             flash('You must be logged in to delete an establishment.')
             return redirect(url_for('login'))
     with dbi.connect() as conn:
-        establishment = db.get_establishment_info(conn, eid)
-        if not establishment:
+        if not db.get_establishment(conn, eid):
             flash('Establishment does not exist')
         else:
             db.delete_establishment(conn, eid)
@@ -512,12 +518,7 @@ def itinerary_search():
         filters['city'] = '%'
     if 'country' not in filters or filters['country'] == "": # country blank, or out of query string altogether
         filters['country'] = '%'
-    if 'name' not in filters or filters['name'] == "": # name left blank, or out of query altogether
-        filters['name'] = '%'
-    else:
-        # for partial name matches
-        filters['name'] = f"%{filters['name']}%"
-    if filters['season'] == 'None': # type will default to '%' if left at "choose one", so this is just if it's left out
+    if 'season' not in filters: # season will default to '%' if left at "choose one", so this is just if it's left out
         filters['season'] = '%'
     with dbi.connect() as conn:
         itineraries = db.search_itineraries(conn, filters)
