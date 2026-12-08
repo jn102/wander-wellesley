@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block main_content %}
 <h1>Create an Itinerary</h1>
-<p>You can add establishemnts to your itinerary by 
-    visiting an establishment page and selecting "Add to Itinerary".</p>
+<p>You can add establishments to your itinerary by 
+    visiting an establishment page and selecting "Add to Itinerary". 
+    The establishment must be in the same city and country as your itinerary.
+</p>
 <form method="POST" action="{{url_for('add_itinerary')}}">
     <p><label>What city is your itinerary in?
     <input type="text" name="city" required></label></p>
@@ -211,7 +213,7 @@
         </datalist></label></p>
     <p><label>What season is your itinerary for?
     <select name="season" required>
-        <option value="None">Choose One</option>
+        <option value="">Choose One</option>
         <option value="Summer">Summer</option>
         <option value="Spring">Spring</option>
         <option value="Fall">Fall</option>

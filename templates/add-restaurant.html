@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% block main_content %}
 <h1>Add a Restaurant</h1>
+<p>Insert details about your restaurant below. Name, city, and country are required.
+    Other fields are optional.
+</p>
 <form method="POST" action="{{url_for('add_restaurant')}}">
     <p><label>Name:
     <input type="text" name="name" required></label></p>
