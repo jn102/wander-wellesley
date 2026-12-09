@@ -187,6 +187,13 @@ fieldset{
     margin-bottom: 30px;
 }
 
+select{
+    border-radius: 8px;
+    border-width: 1.5px;
+    border-color: navy;
+    border-style: solid;
+}
+
 body{
     background-color: rgb(231, 239, 255);
 }
