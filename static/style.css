@@ -128,6 +128,7 @@ textarea{
     border-width: 1.5px;
     border-color: navy;
     border-style: solid;
+    resize: none;
 }
 
 .datalist-input{
@@ -185,6 +186,7 @@ fieldset{
     padding: 20px;
     border-radius: 16px;
     margin-bottom: 30px;
+    width: 60%;
 }
 
 select{
@@ -196,4 +198,8 @@ select{
 
 body{
     background-color: rgb(231, 239, 255);
+}
+
+.centered{
+    place-items: center;
 }

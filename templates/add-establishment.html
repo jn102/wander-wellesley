@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% block main_content %}
 <h1>Add an Establishment</h1>
-<p>You can add your establishment to an itinerary or leave a review by visiting its establishment page.</p>
+
 
 <div class = 'formBox'>
+    
+    <p>You can add your establishment to an itinerary or leave a review by visiting its establishment page.</p>
     
 <p>What type of establishment would you like to add?</p>
 <form method="POST" action="{{url_for('add_establishment')}}">
