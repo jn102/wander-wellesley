@@ -4,6 +4,8 @@
 <p>Insert details about your restaurant below. Name, city, and country are required.
     Other fields are optional.
 </p>
+
+<div class = 'formBox'>
 <form method="POST" action="{{url_for('add_restaurant')}}">
     <p><label>Name:
     <input type="text" name="name" required></label></p>
@@ -241,4 +243,6 @@
     <input name="type" value="Restaurant" aria-label="type" hidden>
     <p><input type="submit" name="submit-btn" value="Submit"></p>
 </form>
+
+</div>
 {% endblock %}

@@ -13,9 +13,9 @@
 HTML {
     --color-header: #0142A4;  /* for H1-H6 and nav buttons. */
     --color-focus: #0082be;   /* for focussed elements and mouseover on nav */
-    --color-alert: #b51963;   /* for flashed messages and such. */
+    --color-alert: rgb(31, 1, 101);   /* for flashed messages and such. */
     --color-nav-fg: white;    /* foreground color of nav text. */
-    --font-family: Verdana, Helvetica, Arial, sans-serif;
+    --font-family: "Montserrat", Verdana, Helvetica, Arial, sans-serif;
     font-family: var(--font-family)
 }
 
@@ -24,6 +24,10 @@ HTML {
 #messages {
     color: var(--color-alert);
     font-style: italic;
+    background-color: rgb(191, 201, 225);
+    padding: 2px;
+    padding-left: 20px;
+    border-radius: 8px;
 }
 
 
@@ -152,4 +156,37 @@ button[type="submit"] {
     color: white;
     border: 2px solid #0142A4;
     border-radius: 8px;
+}
+
+.formBox{
+    background-color: rgb(173, 185, 209);
+    border-radius: 16px;
+    padding: 20px;
+    width: fit-content;
+    margin-bottom: 30px;
+}
+
+.navbar{
+    background-color: rgb(191, 201, 225);
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+}
+
+fieldset{
+    border-radius: 8px;
+    border-width: 1.5px;
+    border-color: navy;
+    border-style: solid;
+}
+
+.homePage{
+    background-color: rgb(173, 185, 209);
+    padding: 20px;
+    border-radius: 16px;
+    margin-bottom: 30px;
+}
+
+body{
+    background-color: rgb(231, 239, 255);
 }

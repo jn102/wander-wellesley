@@ -3,6 +3,7 @@
 {% block main_content %}
 <h1>Login</h1>
 
+<div class = formBox>
 <form method = 'POST' action = "{{url_for('login')}}">
     <p><label> Email <input type="text" name="email" required></label></p>
     <p><label> Password <input type="password" name="password" required></label></p>
@@ -10,7 +11,7 @@
         type="submit">Login</button></p>
 
 </form>
-
+</div>
 <p>If you do not have an account, try <a href="{{url_for('create_account')}}">creating an account</a>.</p>
 
 {% endblock %}

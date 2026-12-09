@@ -5,6 +5,8 @@
     visiting an establishment page and selecting "Add to Itinerary". 
     The establishment must be in the same city and country as your itinerary.
 </p>
+
+<div class = 'formBox'>
 <form method="POST" action="{{url_for('add_itinerary')}}">
     <p><label>What city is your itinerary in?
     <input type="text" name="city" required></label></p>
@@ -223,4 +225,6 @@
     <input type="text" name="name" required></label></p>
     <p><input type="submit" name="submit-btn" value="Submit"></p>
 </form>
+
+</div>
 {% endblock %}

@@ -5,6 +5,8 @@
 <p>Enter your desired filters below. No filters are required. To see a complete list of establishments, click submit.
     Partial names for establishments are accepted.
 </p>
+
+<div class = 'formBox'>
 <form method="GET" action="{{url_for('search')}}">
     <p><label>Name:
         <input type="text" name="name">
@@ -232,4 +234,6 @@
             {% endfor %}</fieldset>
     <p><input type="submit" name="submit-btn" value="Submit"></p>
 </form>
+
+</div>
 {% endblock %}

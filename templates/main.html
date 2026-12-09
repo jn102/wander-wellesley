@@ -3,7 +3,8 @@
 {% block main_content %}
 <h1>Wander Wellesley</h1>
 
-<p>Welcome to Wander Wellesley!</p>
+<div class = homePage>
+<h2>Welcome to Wander Wellesley!</h2>
 
 <p>Wander Wellesley is a site that allows students to create, share, and review their travel experiences. We
     support a Wikipedia-style model, so all our information is created and updated by our users. Any user can
@@ -15,8 +16,14 @@
     authentic reviews from students.
 </p>
 
-<p>First, try <a href="{{url_for('create_account')}}">creating an account</a>.</p>
+</div>
+
+<div class = homePage>
+
+<p>First, try <a href="{{url_for('create_account')}}"> <em>creating an account</em></a>.</p>
 <p>With an account, you can create and manage your own itineraries, add reviews, and add and update places for 
     others to see.</p>
+
+</div>
 
 {% endblock %}
