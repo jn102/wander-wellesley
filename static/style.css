@@ -49,6 +49,7 @@ h1 {
 nav > ul {
     display: flex;
     flex-direction: row;
+    width: 100%;
 }
 
 nav ul {
@@ -82,10 +83,10 @@ nav-links button, nav a {
     border-radius: 25px;
     cursor: pointer;
     /* Firefox uses font -apple-system unless I repeat the font spec here. */
-    font-family: var(--font-family);
-    font-weight: bold;
     font-size: 1rem;
     text-decoration: none;
+    font-family: inherit;
+    font-size: inherit;
 }
 
 /* Only the top-level buttons are centered; lower ones are left-aligned. */
@@ -105,8 +106,10 @@ nav button:hover, button:focus, nav a:hover, nav a:focus {
 
 .review{
     border: 2px solid gray;
+    background-color: aliceblue;
     border-radius: 8px;
     padding: 10px;
+    width: 80%;
 }
 
 input[type = "text"]{
@@ -149,6 +152,7 @@ button{
     color: white;
     border: 2px solid #0142A4;
     border-radius: 8px;
+    
 }
 
 input[type="submit"],
@@ -156,7 +160,12 @@ button[type="submit"] {
     background-color: #0142A4;
     color: white;
     border: 2px solid #0142A4;
-    border-radius: 8px;
+    padding: 2px;
+    border-radius: 16px;
+    width: fit-content;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: inherit;
 }
 
 .formBox{
@@ -196,8 +205,34 @@ select{
     border-style: solid;
 }
 
+.estPage{
+    background-color: rgb(173, 185, 209);
+    padding: 20px;
+    border-radius: 16px;
+    margin-bottom: 30px;
+    width: 60%;
+}
+
+.estButton{
+    display: flex;
+    gap: 20px;
+}
+
 body{
     background-color: rgb(231, 239, 255);
+}
+
+a.linkButton{
+    background-color: #0142A4;
+    color: white;
+    border: 2px solid #0142A4;
+    padding: 2px;
+    border-radius: 16px;
+    width: fit-content;
+    text-decoration: none;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    display: inline-block;
 }
 
 .centered{

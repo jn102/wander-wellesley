@@ -3,6 +3,8 @@
 {% block main_content %}
 <h1>{{establishment.name}}</h1>
 
+<div class = estPage>
+
 <p>{{establishment.name}} is a{% if establishment.type=='Activity' %}n {%endif%}
     {{establishment.type | lower}} 
     in {{establishment.city}}, {{establishment.country}}.</p>
@@ -22,14 +24,20 @@
 {% block establishment_specific %}
 {% endblock %}
 
-<p><a href="{{url_for('reviews', eid = establishment.eid)}}">See Reviews</a></p>
+<div class = estButton>
+
+<p><a class = linkButton href="{{url_for('reviews', eid = establishment.eid)}}">See Reviews</a></p>
+
 {% if 'uid' in session %}
-<p><a href="{{url_for('add_review', eid = establishment.eid)}}">Add Review</a></p>
+<p><a  class = linkButton href="{{url_for('add_review', eid = establishment.eid)}}">Add Review</a></p>
 
-<p><a href="{{url_for('add_to_itinerary', eid=establishment.eid)}}">Add to Itinerary</a></p>
 
-<p><a href="{{url_for('update_establishment', type = establishment.type, eid=establishment.eid)}}">Update Establishment</a></p>
+<p><a class = linkButton href="{{url_for('add_to_itinerary', eid=establishment.eid)}}">Add to Itinerary</a></p>
 
-<form method="POST" action="{{url_for('delete_establishment', eid=establishment.eid)}}"><p><input type="submit" value="Delete Establishment"></p></form>
+<p><a class = linkButton href="{{url_for('update_establishment', type = establishment.type, eid=establishment.eid)}}">Update Establishment</a></p>
+
+<p><a class = linkButton href="{{url_for('delete_establishment', eid=establishment.eid)}}">Delete Establishment</a></p>
+
+</div>
 {% endif %}
 {% endblock %}

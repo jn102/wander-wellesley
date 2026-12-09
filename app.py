@@ -419,7 +419,7 @@ def update_establishment(type, eid):
             flash(f'Establishment with ID={eid} updated successfully')
             return redirect(url_for('view_establishment', eid=eid))
 
-@app.route('/delete-establishment/<eid>', methods=["POST"])
+@app.route('/delete-establishment/<eid>')
 def delete_establishment(eid):
     '''Deletes the specified establishment. A user must be logged in to delete an 
         establishment
