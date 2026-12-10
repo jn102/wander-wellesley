@@ -236,6 +236,29 @@ a.linkButton{
     display: inline-block;
 }
 
+.clickBox{
+    display: block;
+    border: 2px solid gray;
+    background-color: aliceblue;
+    border-radius: 8px;
+    padding: 10px;
+    width: 80%;
+    text-decoration: none;
+    color: black;
+}
+
+.searchTag{
+    background-color: rgb(173, 185, 209);;
+    color: black;
+    padding: 4px;
+    border-radius: 16px;
+    width: fit-content;
+    text-decoration: none;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    display: inline-block;
+}
+
 .centered{
     place-items: center;
 }

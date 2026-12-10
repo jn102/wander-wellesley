@@ -346,7 +346,7 @@ def search_establishments(conn, filters):
         Returns: a list of establishments and their details that match the filters.'''
     with dbi.dict_cursor(conn) as curs:
         if 'avgprice' not in filters and 'avgrating' not in filters:
-            curs.execute('''SELECT eid, name, type, website, country, city, description, addedby
+            curs.execute('''SELECT eid, name, type, website, country, city, description, addedby, avgprice, avgrating
                                 FROM establishment
                                 WHERE city LIKE %s
                                 AND country LIKE %s
@@ -355,7 +355,7 @@ def search_establishments(conn, filters):
                                 [filters['city'], filters['country'], filters['type'], filters['name']])
         elif 'avgprice' not in filters:
             # then avgrating is in filters
-            curs.execute('''SELECT eid, name, type, website, country, city, description, addedby
+            curs.execute('''SELECT eid, name, type, website, country, city, description, addedby, avgprice, avgrating
                                 FROM establishment
                                 WHERE city LIKE %s
                                 AND country LIKE %s
@@ -367,7 +367,7 @@ def search_establishments(conn, filters):
                                  filters['avgrating']])
         elif 'avgrating' not in filters:
             # then avgprice is in filters
-            curs.execute('''SELECT eid, name, type, website, country, city, description, addedby
+            curs.execute('''SELECT eid, name, type, website, country, city, description, addedby, avgprice, avgrating
                                 FROM establishment
                                 WHERE city LIKE %s
                                 AND country LIKE %s
@@ -377,7 +377,7 @@ def search_establishments(conn, filters):
                                 [filters['city'], filters['country'], filters['type'], filters['name'],
                                  filters['avgprice']])
         else:
-            curs.execute('''SELECT eid, name, type, website, country, city, description, addedby
+            curs.execute('''SELECT eid, name, type, website, country, city, description, addedby, avgprice, avgrating
                     FROM establishment
                     WHERE city LIKE %s
                     AND country LIKE %s
@@ -430,3 +430,5 @@ def add_review_image(conn, filename, rid):
                         WHERE rid = %s''', 
                         [filename, rid])
         conn.commit()
+
+
