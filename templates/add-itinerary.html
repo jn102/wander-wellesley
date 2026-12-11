@@ -3,13 +3,10 @@
 <h1>Create an Itinerary</h1>
 
 <div class = 'homePage'>
-
-
-<p>You can add establishments to your itinerary by 
+    <p>You can add establishments to your itinerary by 
     visiting an establishment page and selecting "Add to Itinerary". 
     The establishment must be in the same city and country as your itinerary.
 </p>
-
 <form method="POST" action="{{url_for('add_itinerary')}}">
     <p><label>What city is your itinerary in?
     <input type="text" name="city" required></label></p>
