@@ -1,9 +1,10 @@
 '''Runs Wander Wellesley, a travel website for college students.
     Authors: Katie Emerson, Julia Niemann
-    Date: Dec 7 2026'''
+    Date: Dec 15 2026'''
 from flask import (Flask, render_template, make_response, url_for, request,
                    redirect, flash, session, send_from_directory, jsonify)
 from werkzeug.utils import secure_filename
+from functools import wraps
 app = Flask(__name__)
 
 import secrets
@@ -29,6 +30,19 @@ print(dbi.conf('wanderw_db'))
 # This gets us better error messages for certain common request errors
 app.config['TRAP_BAD_REQUEST_ERRORS'] = True
 
+def login_required(f):
+    '''A decorator function to require login.
+        Args: f, the function we're requiring login for.
+        Returns: the function to be executed with the login requirement.
+        Code by Scott Anderson.'''
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'uid' not in session:
+            flash('Login is required for this feature.')
+            return redirect(url_for('login'))
+        return f(*args, **kwargs)
+    return decorated_function
+
 @app.route('/')
 def index():
     '''Args: None.
@@ -46,6 +60,7 @@ def too_large(e):
     return redirect(url_for('index'))
 
 @app.route('/add-establishment/', methods = ["GET", "POST"])
+@login_required
 def add_establishment():
     '''Args: None.
         Starts the process to an establishment to the DB based on user input. 
@@ -55,9 +70,6 @@ def add_establishment():
         Returns: On GET, a form for type of establishment.
                 On POST, a redirect to the form for adding more information.
                 On login error, a redirect to login.'''
-    if 'uid' not in session:
-        flash('You must be logged in to add an establishment.')
-        return redirect(url_for('login'))
     if request.method == "GET":
         return render_template('add-establishment.html', page_title = "Add Establishment")
     elif request.method == "POST":
@@ -70,14 +82,12 @@ def add_establishment():
             return redirect(url_for("add_activity"))
 
 @app.route('/add-restaurant/', methods = ["GET", "POST"])
+@login_required
 def add_restaurant():
     ''' Args: None.
         Adds a restaurant to the restaurant table based on input. Requires login.
         Returns: on GET, the add-restaurant form. On POST, a redirect to view the establishment.
                 on login error, redirect to the login page.'''
-    if 'uid' not in session:
-            flash('You must be logged in.')
-            return redirect(url_for('login'))
     if request.method == "GET":
         return render_template("add-restaurant.html", page_title = "Add Restaurant")
     else:
@@ -88,42 +98,39 @@ def add_restaurant():
         return redirect(url_for("view_establishment", eid=eid))
 
 @app.route('/add-hotel/', methods = ["GET", "POST"])
+@login_required
 def add_hotel():
     '''Args: None.
         Adds a hotel to the hotel table based on input. Must be logged in to view the form and to submit.
         Returns: on GET, the add-hotel form. on POST, redirect to establishment's view page.
             on login error, redirect to the login page.'''
-    if 'uid' not in session:
-        flash("you must be logged in")
-        return redirect(url_for('login'))
-    with dbi.connect() as conn:
-        if request.method == "GET":
-                return render_template("add-hotel.html", page_title = "Add Hotel")
-        else:
-            info = request.form
+    if request.method == "GET":
+        return render_template("add-hotel.html", page_title = "Add Hotel")
+    else:
+        info = request.form
+        with dbi.connect() as conn:
             eid = db.add_hotel(conn, info, session['uid'])
-            flash(f'Hotel added. To update the information, select update establishment.')
-            return redirect(url_for("view_establishment", eid=eid))
+        flash(f'Hotel added. To update the information, select update establishment.')
+        return redirect(url_for("view_establishment", eid=eid))
 
 @app.route('/add-activity/', methods = ["GET", "POST"])
+@login_required
 def add_activity():
     '''Args: None.
         Adds an activity to the activity table based on input. Requires login to view and to submit.
         Returns: On GET, add-activity form. On POST, redirects to view establishment page.
         on login error, redirect to the login page.'''
-    if 'uid' not in session:
-        flash('You must be logged in.')
-        return redirect(url_for('login'))
-    with dbi.connect() as conn:
-        if request.method == "GET":
-            return render_template("add-activity.html", page_title = "Add Activity")
-        else:
-            info = request.form
+    if request.method == "GET":
+        return render_template("add-activity.html", page_title = "Add Activity")
+    else:
+        info = request.form
+        with dbi.connect() as conn:
             eid = db.add_activity(conn, info, session['uid'])
-            flash(f'Activity added. To update the information, select update establishment.')
-            return redirect(url_for("view_establishment", eid=eid))
+        flash(f'Activity added. To update the information, select update establishment.')
+        return redirect(url_for("view_establishment", eid=eid))
 
 @app.route('/add-itinerary/', methods=["GET", "POST"])
+@login_required
 def add_itinerary():
     '''Args: None
         Adds an itinerary to the table. The itinerary will be empty, but it will
@@ -131,9 +138,6 @@ def add_itinerary():
         to add places to their itinerary.
         Returns: on GET, add-itinerary form. On POST, redirects to view itinerary page.
             on login error, redirect to the login page.'''
-    if 'uid' not in session:
-        flash('You must be logged in to create an itinerary.')
-        return redirect(url_for('login'))
     if request.method == 'GET':
         return render_template('add-itinerary.html', page_title = "Add Itinerary")
     elif request.method == 'POST':
@@ -151,19 +155,19 @@ def itinerary(iid):
         Returns: the view-itinerary page for that itinerary. on login error, redirects to the login page.'''
     with dbi.connect() as conn:
         info, places = db.get_itinerary_info(conn, iid)
-        if not info:
-            flash('No itinerary with that id')
-            return redirect(url_for('index'))
-        return render_template('view-itinerary.html', itinerary=info, 
-                               places=places, page_title = info['name'])
+    if not info:
+        flash('No itinerary with that id')
+        return redirect(url_for('index'))
+    return render_template('view-itinerary.html', itinerary=info, 
+                            places=places, page_title = info['name'])
 
 @app.route('/create-account/', methods = ['GET', 'POST'])
 def create_account():
     '''Args: None
         Creates an account with name, email, and password if email is 
-        new and a Wellesley email.
+        new and a Wellesley email. On success, logs in the new user.
         Returns: On GET, returns create account form.
-            On POST success, returns to login. For a duplicate email error, returns to login
+            On POST success, returns to home. For a duplicate email error, returns to login
             with a flashed message. For incorrect email type error, returns to create-account form.'''
     if request.method == 'GET':
         return render_template('createAccount.html', page_title='Create Account')
@@ -181,25 +185,27 @@ def create_account():
                     flash("There is already an account for " + email)
                     return redirect(url_for('login'))
                 uid = db.add_account(conn, email, name, password)
-                flash(f"Account created for {email} with UID = {uid}")
-                return redirect(url_for('login'))
+            session['uid'] = uid
+            session['name'] = name
+            session['logged_in'] = True
+            flash(f"Account created for {email} with UID = {uid}. You have been logged in.")
+            return redirect(url_for('index'))
 
 @app.route('/view-itineraries/')
+@login_required
 def view_itineraries():
     '''Args: None
         Renders a list of the logged in user's itineraries. Requires login.
         Returns: On success, a page with a list of the itineraries.
                 On login error, redirects to login.'''
-    if 'uid' not in session:
-        flash('You must be logged in to view your itineraries.')
-        return(redirect(url_for('login')))
     with dbi.connect() as conn:
         # the '%' symbols are to select itineraries from any city and country.
         itineraries = db.get_itineraries(conn, session['uid'], '%', '%')
-        return render_template('view-itineraries.html', 
-                               itineraries=itineraries, page_title="View Itineraries")
+    return render_template('view-itineraries.html', 
+                            itineraries=itineraries, page_title="View Itineraries")
 
 @app.route('/review/<eid>', methods = ['GET', 'POST'])
+@login_required
 def add_review(eid):
     '''Args: eid : int, the ID for the establishment.
         Adds a review based on user input for the establishment with the eid. Requires login.
@@ -207,20 +213,18 @@ def add_review(eid):
         Returns: On GET, the add review form. On POST, redirects to the view establihsment page.
                 On establishment not found error, redirects home. On login error, redirects to login.'''
     with dbi.connect() as conn:
-        if 'uid' not in session:
-            flash('you must be logged in') 
-            return redirect(url_for('login'))
         if not db.get_establishment(conn, eid):
             flash('Establishment does not exist.')
             return redirect(url_for('index'))
-        if request.method == 'GET':
-            return render_template('review.html', eid = eid, page_title = "Add Review")
-        if request.method == 'POST':
-            user = session.get('uid')
-            stars = request.form.get('rating')
-            price = request.form.get('price')
-            body = request.form.get('comments')
-            date_visited = request.form.get('date_visited')
+    if request.method == 'GET':
+        return render_template('review.html', eid = eid, page_title = "Add Review")
+    if request.method == 'POST':
+        user = session.get('uid')
+        stars = request.form.get('rating')
+        price = request.form.get('price')
+        body = request.form.get('comments')
+        date_visited = request.form.get('date_visited')
+        with dbi.connect() as conn:
             rid = db.add_review(conn, eid, user, stars, price, body, date_visited)
             if request.files['pic']:
                 f = request.files['pic']
@@ -231,7 +235,7 @@ def add_review(eid):
                 f.save(pathname)
                 os.chmod(pathname, 0o444)
                 db.add_review_image(conn, filename, rid)
-            return redirect(url_for('view_establishment', eid=eid))
+        return redirect(url_for('view_establishment', eid=eid))
 
 @app.route('/establishment/<eid>')
 def view_establishment(eid):
@@ -241,10 +245,10 @@ def view_establishment(eid):
         Returns: Returns the rendered page for the establishment. 
                 Redirects to home if no such establishment exists.'''
     with dbi.connect() as conn:
+        # this connection serves both to get establishment and type-specific info
+        # it is used until this block closes, there's just a lot of conditions to cover
         info = db.get_establishment_info(conn, eid)
         if info:
-            if 'avgrating' not in info:
-                info['avgrating'] = None
             if info['type'] == 'Hotel':
                 hotel = db.get_hotel_info(conn, eid)
                 return render_template('hotel.html', establishment = info, 
@@ -266,6 +270,7 @@ def view_establishment(eid):
             return redirect(url_for('index'))
 
 @app.route('/add-to-itinerary/<eid>', methods = ['GET', 'POST'])
+@login_required
 def add_to_itinerary(eid):
     '''Args: eid : int, the ID for the establishment.
         Renders the form to add the establishment with EID to an itinerary owned by the logged in 
@@ -280,25 +285,24 @@ def add_to_itinerary(eid):
                 On login error, redirects to login. On establishment not found error, redirects home.'''
     with dbi.connect() as conn:
         place = db.get_establishment_info(conn, eid)
-        if not place:
-            flash(f'No establishment with eid {eid}')
-            return redirect(url_for('index'))
-        if 'uid' not in session:
-            flash('You must be logged in.')
-            return redirect(url_for('login'))
-        if request.method == 'GET':
-            uid = session['uid']
+    if not place:
+        flash(f'No establishment with eid {eid}')
+        return redirect(url_for('index'))
+    if request.method == 'GET':
+        uid = session['uid']
+        with dbi.connect() as conn:
             itineraries = db.get_itineraries(conn, uid, place['city'], place['country'])
-            if not itineraries:
-                flash('First, create an itinerary in this city.')
-                return redirect(url_for('add_itinerary'))
-            return render_template('add-to-itinerary.html', itineraries = itineraries, 
-                                   eid=eid, page_title = "Add Establishment to Itinerary")
-        elif request.method == 'POST':
-            iid = request.form['itinerary']
+        if not itineraries:
+            flash('First, create an itinerary in this city.')
+            return redirect(url_for('add_itinerary'))
+        return render_template('add-to-itinerary.html', itineraries = itineraries, 
+                                eid=eid, page_title = "Add Establishment to Itinerary")
+    elif request.method == 'POST':
+        iid = request.form['itinerary']
+        with dbi.connect() as conn:
             db.add_to_itinerary(conn, iid, eid)
-            flash('Establishment added successfully')
-            return redirect(url_for('itinerary', iid=iid))
+        flash('Establishment added successfully')
+        return redirect(url_for('itinerary', iid=iid))
 
 @app.route('/search-query/')
 def search_form():
@@ -325,16 +329,15 @@ def search():
     if 'name' not in filters or filters['name'] == "": # name left blank, or out of query altogether
         filters['name'] = '%'
     else:
-        # for partial name matches
-        filters['name'] = f"%{filters['name']}%"
+        filters['name'] = f"%{filters['name']}%" # for partial name matches
     if 'type' not in filters: # type will default to '%' if left at "choose one", so this is just if it's left out
         filters['type'] = '%'
     with dbi.connect() as conn:
         establishments = db.search_establishments(conn, filters)
-        if len(establishments) == 1:
-            return redirect(url_for("view_establishment", eid=establishments[0]['eid']))
-        return render_template('search-results.html', establishments=establishments, 
-                                           page_title = f"Establishment Search Results")
+    if len(establishments) == 1:
+        return redirect(url_for("view_establishment", eid=establishments[0]['eid']))
+    return render_template('search-results.html', establishments=establishments, 
+                                        page_title = f"Establishment Search Results")
 
 @app.route('/login/', methods=["GET", "POST"])
 def login():
@@ -349,30 +352,31 @@ def login():
         if POST - if the email submitted doesn't have an account, redirect to create account
                   if the login information is incorrect, redirect to home
                   if the login is successful, redirect to home'''
-    with dbi.connect() as conn:
-        if 'uid' in session:
-            flash("You are already logged in.")
-            return redirect(url_for('index'))
-        if request.method == "GET":
-            return render_template('login.html', page_title = "Login")
-        else:
-            email = request.form.get('email')
-            password = request.form.get('password')
+    if 'uid' in session:
+        flash("You are already logged in.")
+        return redirect(url_for('index'))
+    if request.method == "GET":
+        return render_template('login.html', page_title = "Login")
+    else:
+        email = request.form.get('email')
+        password = request.form.get('password')
+        with dbi.connect() as conn:
             row = db.check_password(conn, email)
-            if row is None:
-                flash("No account with this email")
-                return redirect(url_for('create_account'))
-            if argon2.verify(password, row['password_hash']):
-                flash("Login Successful")
-                session['uid'] = row['uid']
-                session['name'] = row['name']
-                session['logged_in'] = True
-                return redirect(url_for('index'))
-            else:
-                flash("Incorrect email or password")
-                return redirect(url_for('index'))
+        if row is None:
+            flash("No account with this email")
+            return redirect(url_for('create_account'))
+        if argon2.verify(password, row['password_hash']):
+            flash("Login Successful")
+            session['uid'] = row['uid']
+            session['name'] = row['name']
+            session['logged_in'] = True
+            return redirect(url_for('index'))
+        else:
+            flash("Incorrect email or password")
+            return redirect(url_for('index'))
 
 @app.route('/update-establishment/<type>/<eid>', methods=['GET', 'POST'])
+@login_required
 def update_establishment(type, eid):
     '''Updates establishment information based on user input
         This includes generic information as well as type-specific 
@@ -389,10 +393,7 @@ def update_establishment(type, eid):
             if not logged in, redirect to login
             if the method is GET render the update-establishment form
             if method is POST, redirect to the establishment page'''
-    if 'uid' not in session:
-        flash('You must be logged in to update an establishment.')
-        return redirect(url_for('login'))
-    with dbi.connect() as conn:
+    with dbi.connect() as conn: # this is used throughout the function, in every case of the condition
         establishment = db.get_establishment_info(conn, eid, type)
         if not establishment:
             flash('Establishment does not exist')
@@ -420,6 +421,7 @@ def update_establishment(type, eid):
             return redirect(url_for('view_establishment', eid=eid))
 
 @app.route('/delete-establishment/<eid>')
+@login_required
 def delete_establishment(eid):
     '''Deletes the specified establishment. A user must be logged in to delete an 
         establishment
@@ -430,16 +432,13 @@ def delete_establishment(eid):
             
         returns:
             redirects to the home page'''
-    if 'uid' not in session:
-            flash('You must be logged in to delete an establishment.')
-            return redirect(url_for('login'))
     with dbi.connect() as conn:
         if not db.get_establishment(conn, eid):
             flash('Establishment does not exist')
         else:
             db.delete_establishment(conn, eid)
             flash('Establishment deleted successfully')
-        return redirect(url_for('index'))
+    return redirect(url_for('index'))
 
 @app.route('/reviews/<eid>')
 def reviews(eid):
@@ -454,15 +453,15 @@ def reviews(eid):
         Otherwise renders the template to show establishment reviews'''
     with dbi.connect() as conn:
         name = db.get_establishment_info(conn, eid)
-        if name:
-            reviews = db.get_reviews(conn, eid)
-            name = name['name']
-            uploads = app.config['UPLOADS']
-            return render_template('establishment-reviews.html', reviews = reviews, 
-            name = name, uploads = uploads, page_title = "Reviews")
-        else:
+        if not name:
             flash("No establishment with that id")
             return redirect(url_for('index'))
+        reviews = db.get_reviews(conn, eid)
+    name = name['name']
+    uploads = app.config['UPLOADS']
+    return render_template('establishment-reviews.html', reviews = reviews, 
+        name = name, uploads = uploads, page_title = "Reviews")
+        
 
 @app.route('/logout/')
 def logout():
@@ -479,7 +478,6 @@ def logout():
         flash('you are not logged in. Please login or create an account')
         return redirect( url_for('index'))
 
-
 @app.route('/review-pic/<rid>')
 def review_pic(rid):
     '''
@@ -491,10 +489,10 @@ def review_pic(rid):
             the image for the given review'''
     with dbi.connect() as conn:
         result = db.get_review_image(conn, rid)
-        if not result or not result['image']:
-            flash(f'No picture for review {rid}')
-            return redirect(url_for('index'))
-        return send_from_directory(app.config['UPLOADS'],result['image'])
+    if not result or not result['image']:
+        flash(f'No picture for review {rid}')
+        return redirect(url_for('index'))
+    return send_from_directory(app.config['UPLOADS'],result['image'])
     
 @app.route('/search-itineraries/') 
 def search_itineraries():
@@ -522,10 +520,10 @@ def itinerary_search():
         filters['season'] = '%'
     with dbi.connect() as conn:
         itineraries = db.search_itineraries(conn, filters)
-        if len(itineraries) == 1:
-            return redirect(url_for("itinerary", iid=itineraries[0]['iid']))
-        return render_template('search-itinerary-results.html', itineraries=itineraries, 
-                                           page_title = f"Itinerary Search Results")
+    if len(itineraries) == 1:
+        return redirect(url_for("itinerary", iid=itineraries[0]['iid']))
+    return render_template('search-itinerary-results.html', itineraries=itineraries, 
+                                        page_title = f"Itinerary Search Results")
 
 
 if __name__ == '__main__':
