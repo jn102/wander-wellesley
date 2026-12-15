@@ -13,7 +13,7 @@
     <p class = searchTag >{{'$' * place.avgprice}}</p>
     {% endif%}
     {% if place.avgrating %}
-    <p class = searchTag >{{place.avgrating}}</p>
+    <p class = searchTag >{{'★' * place.roundedstars}}{{'☆' * place.notstars}}</p>
     {% endif%}
 </a> 
 {% endfor %}

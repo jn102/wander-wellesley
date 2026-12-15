@@ -324,7 +324,7 @@ def get_reviews(conn, eid):
     with dbi.dict_cursor(conn) as curs:
         curs.execute('''SELECT  name, review_body, 
                         price, stars, image, date_added, 
-                        date_visited, rid
+                        date_visited, rid, 5 - stars as notstars 
                         FROM review inner join user on (user = uid)
                         WHERE eid = %s''',
                         [eid] )
@@ -338,7 +338,8 @@ def search_establishments(conn, filters):
         is always an integer value, and avgrating is the minimum allowed avgrating.
         If avgrating is included, results are ordered by ascending avg rating.
         Returns: a list of establishments and their details that match the filters.'''
-    query = '''SELECT eid, name, type, website, country, city, description, addedby, avgprice, avgrating
+    query = '''SELECT eid, name, type, website, country, city, description, addedby, avgprice, avgrating, 
+                cast(round(avgrating) as signed) as roundedstars, cast(5 - round(avgrating) as signed) as notstars
                                 FROM establishment
                                 WHERE city LIKE %s
                                 AND country LIKE %s

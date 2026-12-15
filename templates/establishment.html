@@ -15,7 +15,8 @@
 <b><a href="{{establishment.website}}" target = "_blank">Website</a></b>
 {% endif %}
 
-<p><b>Average rating:</b> {{establishment.avgrating}}</p>
+<p><b>Average rating:</b> {{establishment.avgrating}}/5</p> 
+
 
 <p><b>Reported price level: </b>{% if establishment.avgprice %}{{ '$' * establishment.avgprice}}
     {% else %} None {% endif %}
@@ -40,6 +41,7 @@
     onclick="return confirm('Are you sure you want to delete this establishment?');"
     >Delete Establishment</a></p>
 
+</div>
 </div>
 {% endif %}
 {% endblock %}
