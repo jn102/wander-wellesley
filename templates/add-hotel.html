@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block main_content %}
 <h1>Add a Hotel</h1>
-<p>Insert details about your hotel below. Name, city, and country are required.
+
+<div class = 'homePage'>
+    <p>Insert details about your hotel below. Name, city, and country are required.
     Other fields are optional. Be sure to include the http:// or https:// so your webiste links
     are live.
 </p>
-
-<div class = 'formBox'>
 <form method="POST" action="{{url_for('add_hotel')}}">
     <p><label>Name:
     <input type="text" name="name" required></label></p>
