@@ -48,22 +48,22 @@ def login_required(f):
 def valid_url(url):
     '''Attempts to check if a URL is valid by sending a request to it and verifying
         that it uses HTTP/HTTP and has a domain name/IP. This is a very crude
-        way of doing it; it only checks very basic things.
+        way of doing it; it only checks very basic things. It sends a GET request that
+        times out after 2 seconds to the URL. If it fails with bad request or unauthorized
+        then it will consider that an invalid URL. 403: Forbidden is allowed because some
+        valid webpages block automated requests by returning 403. Only http/https is allowed.
         Args: url, the url to be verified
         Returns: True if the url was valid (ish) and False if it's not valid'''
     (scheme, netloc, _, _, _) = urlsplit(url)
     if scheme not in ["http", "https"] or not netloc:
-        print(scheme)
         return False # not an http/https url or not containing a domain name
     try:
         response = requests.get(url, allow_redirects=True, timeout=2)
         response.close()
-        print(response.status_code)
         # did it return a good status code? it may just be a website that blocks bot requests
         # so getting 403 is ok but something like 400: bad request would not be allowed.
         return 200 <= response.status_code < 400 or response.status_code == 403 
     except requests.RequestException:
-        print(requests.RequestException)
         return False
 
 @app.route('/')
