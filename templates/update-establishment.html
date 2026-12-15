@@ -4,7 +4,7 @@
 <p>You can add your establishment to an itinerary or leave a review by visiting its establishment page.</p>
 
 <div class = 'formBox'>
-<form method="POST" action="{{url_for('update_establishment', type=info['type'], eid=eid)}}">
+<form id = 'updateform' method="POST" action="{{url_for('update_establishment', type=info['type'], eid=eid)}}">
     <p><label>Name:
     <input type="text" name="name" value = "{{info['name']}}" required></label></p>
     <p><label>Website:
@@ -13,8 +13,23 @@
     <textarea name="description" id = "review" rows="10" cols="30">{{info['description']}}</textarea></label></p>
     {% block type_specific %}
     {% endblock %}
-    <p><input type="submit" name="submit-btn" value="Submit"></p>
+    <p><input type="button" id = "updatesubmit" name="submit-btn" value="Submit"></p>
 </form>
 
 </div>
+
+{% endblock %}
+
+{% block scripts%}
+
+<script src="forms.js">
+
+    console.log("Working")
+
+    const updateEndpoint = "{{url_for('update_establishment', type=info['type'], eid=eid)}}";
+    
+    formSubmissionButton("#updatesubmit", "#updateform", updateEndpoint);
+
+</script>
+
 {% endblock %}

@@ -401,23 +401,23 @@ def update_establishment(type, eid):
         if request.method == 'GET':
             if type == 'Hotel':
                 hotel = db.get_hotel_info(conn, eid)
-                return render_template('update-hotel.html', eid=eid, hotel=hotel, info=establishment, 
+                return render_template('update-hotel.html', eid=eid, hotel=hotel, info=establishment, type = type, 
                                        page_title="Update Hotel")
             elif type == 'Restaurant':
                 restaurant = db.get_restaurant_info(conn, eid)
                 return render_template('update-restaurant.html', eid=eid, restaurant=restaurant, info=establishment, 
-                                       page_title="Update Restaurant")
+                                       type = type, page_title="Update Restaurant")
             elif type == 'Activity':
                 activity = db.get_activity_info(conn, eid)
                 return render_template('update-activity.html', eid=eid, activity=activity, info=establishment, 
-                                       page_title="Update Activity")
+                                       type = type, page_title="Update Activity")
+            print("Hello")
         else:
             info = request.form.copy() # so it is mutable
             for val in info: # for NULL values
                 if info[val] == 'None':
                     info[val] = None
             db.update_establishment(conn, eid, type, info)
-            flash(f'Establishment with ID={eid} updated successfully')
             return redirect(url_for('view_establishment', eid=eid))
 
 @app.route('/delete-establishment/<eid>')
