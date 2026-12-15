@@ -4,6 +4,8 @@
 <p>Insert details about your hotel below. Name, city, and country are required.
     Other fields are optional.
 </p>
+
+<div class = 'formBox'>
 <form method="POST" action="{{url_for('add_hotel')}}">
     <p><label>Name:
     <input type="text" name="name" required></label></p>
@@ -247,4 +249,6 @@
     <input name="type" value="Hotel" aria-label="Type" hidden>
     <p><input type="submit" name="submit-btn" value="Submit"></p>
 </form>
+
+</div>
 {% endblock %}

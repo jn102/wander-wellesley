@@ -13,9 +13,9 @@
 HTML {
     --color-header: #0142A4;  /* for H1-H6 and nav buttons. */
     --color-focus: #0082be;   /* for focussed elements and mouseover on nav */
-    --color-alert: #b51963;   /* for flashed messages and such. */
+    --color-alert: rgb(31, 1, 101);   /* for flashed messages and such. */
     --color-nav-fg: white;    /* foreground color of nav text. */
-    --font-family: Verdana, Helvetica, Arial, sans-serif;
+    --font-family: "Montserrat", Verdana, Helvetica, Arial, sans-serif;
     font-family: var(--font-family)
 }
 
@@ -24,6 +24,10 @@ HTML {
 #messages {
     color: var(--color-alert);
     font-style: italic;
+    background-color: rgb(191, 201, 225);
+    padding: 2px;
+    padding-left: 20px;
+    border-radius: 8px;
 }
 
 
@@ -44,7 +48,9 @@ h1 {
 /* for a simple navbar. Talk to Scott if you want drop-downs. */
 nav > ul {
     display: flex;
+    flex-wrap: wrap;
     flex-direction: row;
+    width: 100%;
 }
 
 nav ul {
@@ -57,7 +63,7 @@ nav ul {
 nav > ul > li {
     flex: 0 0 auto;
     width: 10em; 
-    padding-right: 5px;
+    padding: 2px;
 }
 
 /* Override for the search form in the navbar */
@@ -71,17 +77,18 @@ nav-links button, nav a {
     width: 100%;
     height: 50px;
     padding: 5px;
-    padding-bottom: 0px;
+    padding-bottom: 5px;
     background-color: var(--color-header);
     color: var(--color-nav-fg);
     border: 2px solid #0142A4;
     border-radius: 25px;
     cursor: pointer;
     /* Firefox uses font -apple-system unless I repeat the font spec here. */
-    font-family: var(--font-family);
-    font-weight: bold;
     font-size: 1rem;
     text-decoration: none;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: bold;
 }
 
 /* Only the top-level buttons are centered; lower ones are left-aligned. */
@@ -95,14 +102,16 @@ nav li.right {
     margin-left: auto;
 }
 
-nav button:hover, button:focus, nav a:hover, nav a:focus {
+nav button:hover, button:focus, nav a:hover, nav a:focus, .linkButton:hover {
     background-color: var(--color-focus);
 }
 
 .review{
     border: 2px solid gray;
+    background-color: aliceblue;
     border-radius: 8px;
     padding: 10px;
+    width: 80%;
 }
 
 input[type = "text"]{
@@ -124,6 +133,7 @@ textarea{
     border-width: 1.5px;
     border-color: navy;
     border-style: solid;
+    resize: none;
 }
 
 .datalist-input{
@@ -144,6 +154,7 @@ button{
     color: white;
     border: 2px solid #0142A4;
     border-radius: 8px;
+    
 }
 
 input[type="submit"],
@@ -151,5 +162,103 @@ button[type="submit"] {
     background-color: #0142A4;
     color: white;
     border: 2px solid #0142A4;
+    padding: 2px;
+    border-radius: 16px;
+    width: fit-content;
+    text-decoration: none;
+}
+
+.formBox{
+    background-color: rgb(173, 185, 209);
+    border-radius: 16px;
+    padding: 20px;
+    width: fit-content;
+    margin-bottom: 30px;
+}
+
+.navbar{
+    background-color: rgb(191, 201, 225);
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+}
+
+fieldset{
     border-radius: 8px;
+    border-width: 1.5px;
+    border-color: navy;
+    border-style: solid;
+}
+
+.homePage{
+    background-color: rgb(173, 185, 209);
+    padding: 20px;
+    border-radius: 16px;
+    margin-bottom: 30px;
+    width: 60%;
+}
+
+select{
+    border-radius: 8px;
+    border-width: 1.5px;
+    border-color: navy;
+    border-style: solid;
+}
+
+.estPage{
+    background-color: rgb(173, 185, 209);
+    padding: 20px;
+    border-radius: 16px;
+    margin-bottom: 30px;
+    width: 60%;
+}
+
+.estButton{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+body{
+    background-color: rgb(231, 239, 255);
+}
+
+a.linkButton{
+    background-color: #0142A4;
+    color: white;
+    border: 2px solid #0142A4;
+    padding: 2px;
+    border-radius: 16px;
+    width: fit-content;
+    text-decoration: none;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    display: inline-block;
+}
+
+.clickBox{
+    display: block;
+    border: 2px solid gray;
+    background-color: aliceblue;
+    border-radius: 8px;
+    padding: 10px;
+    width: 80%;
+    text-decoration: none;
+    color: black;
+}
+
+.searchTag{
+    background-color: rgb(173, 185, 209);;
+    color: black;
+    padding: 4px;
+    border-radius: 16px;
+    width: fit-content;
+    text-decoration: none;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    display: inline-block;
+}
+
+.centered{
+    place-items: center;
 }

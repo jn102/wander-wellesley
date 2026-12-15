@@ -2,6 +2,7 @@
 
 {% block main_content %}
 <h1>Itineraries for {{session['name']}}</h1>
+<div class="formBox">
 {%if itineraries%}
 <ol>
 {% for itinerary in itineraries %}
@@ -12,4 +13,5 @@
 {% else %}
 You have no itineraries. Try <a href="{{url_for('add_itinerary')}}">creating an itinerary</a>.
 {% endif %}
+</div>
 {% endblock %}

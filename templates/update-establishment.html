@@ -2,6 +2,8 @@
 {% block main_content %}
 <h1>Update an Establishment</h1>
 <p>You can add your establishment to an itinerary or leave a review by visiting its establishment page.</p>
+
+<div class = 'formBox'>
 <form method="POST" action="{{url_for('update_establishment', type=info['type'], eid=eid)}}">
     <p><label>Name:
     <input type="text" name="name" value = "{{info['name']}}" required></label></p>
@@ -13,4 +15,6 @@
     {% endblock %}
     <p><input type="submit" name="submit-btn" value="Submit"></p>
 </form>
+
+</div>
 {% endblock %}

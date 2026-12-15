@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block main_content %}
+
+<div class= "formBox">
 <form method="POST" action="{{url_for('add_review', eid=eid)}}" enctype="multipart/form-data">
 
+<table>
       <tr><td class = formtablerow>Rating</td>
         <td class = formtablerow>
             <fieldset>
@@ -64,5 +67,6 @@
     type="submit">Submit</button></p>
 
 </form>
-</form>
+
+</div>
 {% endblock %}

@@ -3,13 +3,21 @@
 {% block main_content %}
 <h1>Establishment Search Results</h1>
 {%if establishments%}
-<ol>
+
 {%for place in establishments%}
-<li><a href = "{{url_for('view_establishment', eid = place.eid)}}">{{place.name}}</a> 
-    is a{%if place.type == 'Activity'%}n{% endif %} {{place.type | lower}} 
-    in {{place.city}}, {{place.country}}</li>
+<a href = "{{url_for('view_establishment', eid = place.eid)}}" class = clickBox>
+    <h2>{{place.name}}</h2>
+    <p>{{place.city}}, {{place.country}}</p>
+    <p class = searchTag >{{place.type}}</p>
+    {% if place.avgprice %}
+    <p class = searchTag >{{'$' * place.avgprice}}</p>
+    {% endif%}
+    {% if place.avgrating %}
+    <p class = searchTag >{{place.avgrating}}</p>
+    {% endif%}
+</a> 
 {% endfor %}
-</ol>
+
 {% else %}
 <p>No establishments found.</p>
 {% endif %}

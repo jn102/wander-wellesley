@@ -3,6 +3,8 @@
 {% block main_content %}
 <h1>Create Account</h1>
 
+<div class = 'formBox'>
+
 <form method = 'POST' action = "{{url_for('create_account')}}">
     <p><label> Name <input type="text" required name="name"></label></p>
     <p><label> Email <input type="text" required name="email"></label></p>
@@ -11,5 +13,7 @@
         type="submit">Create Account</button></p>
 
 </form>
+
+</div>
 
 {% endblock %}

@@ -1,5 +1,7 @@
 {% extends "update-establishment.html" %}
 {% block type_specific %}
+
+
     <p><label>Is it outdoors?
     <select name="outdoors">
         <option value= -1 {% if activity['outdoors'] == None %}selected{% endif %}>Choose One</option>

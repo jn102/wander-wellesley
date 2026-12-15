@@ -1,7 +1,7 @@
 '''Provides database functions for the Wander Wellesley app, in the wanderw_db database.
     All functions accept an argument conn; this is a connection to the wanderw_db database.
     Authors: Julia Niemann and Katie Emerson
-    Date: Dec 7 2026'''
+    Date: Dec 15 2026'''
 import cs304dbi as dbi
 
 def get_establishment(conn, eid):
@@ -13,10 +13,7 @@ def get_establishment(conn, eid):
     with dbi.dict_cursor(conn) as curs:
         query = '''SELECT eid FROM establishment WHERE eid=%s'''
         curs.execute(query, [eid])
-        if curs.fetchone() is not None:
-            return True
-        else:
-            return False
+        return curs.fetchone() is not None
 
 def add_establishment(conn, info, uid):
     '''Args: info, the establishment's basic information (name, location, website, description),
@@ -89,10 +86,7 @@ def validate_email(conn, email):
         curs.execute('''select email from user
                         where email = %s''',
                         [email])
-        if curs.fetchone():
-            return False
-        else:
-            return True
+        return curs.fetchone() is None
 
 def add_itinerary(conn, info, uid):
     '''Args: info, the itinerary's information (location, season, name); uid,
@@ -344,50 +338,22 @@ def search_establishments(conn, filters):
         is always an integer value, and avgrating is the minimum allowed avgrating.
         If avgrating is included, results are ordered by ascending avg rating.
         Returns: a list of establishments and their details that match the filters.'''
+    query = '''SELECT eid, name, type, website, country, city, description, addedby, avgprice, avgrating
+                                FROM establishment
+                                WHERE city LIKE %s
+                                AND country LIKE %s
+                                AND type LIKE %s
+                                AND name LIKE %s'''
+    clauses = [filters['city'], filters['country'], filters['type'], filters['name']]
+    if 'avgprice' in filters:
+        query = query + "AND (avgprice = %s)"
+        clauses.append(filters['avgprice'])
+    if 'avgrating' in filters:
+        query = query + '''AND avgrating >= %s
+                            ORDER BY avgrating'''
+        clauses.append(filters['avgrating'])
     with dbi.dict_cursor(conn) as curs:
-        if 'avgprice' not in filters and 'avgrating' not in filters:
-            curs.execute('''SELECT eid, name, type, website, country, city, description, addedby
-                                FROM establishment
-                                WHERE city LIKE %s
-                                AND country LIKE %s
-                                AND type LIKE %s
-                                AND name LIKE %s''', 
-                                [filters['city'], filters['country'], filters['type'], filters['name']])
-        elif 'avgprice' not in filters:
-            # then avgrating is in filters
-            curs.execute('''SELECT eid, name, type, website, country, city, description, addedby
-                                FROM establishment
-                                WHERE city LIKE %s
-                                AND country LIKE %s
-                                AND type LIKE %s
-                                AND name LIKE %s
-                                AND avgrating >= %s
-                                ORDER BY avgrating''', 
-                                [filters['city'], filters['country'], filters['type'], filters['name'],
-                                 filters['avgrating']])
-        elif 'avgrating' not in filters:
-            # then avgprice is in filters
-            curs.execute('''SELECT eid, name, type, website, country, city, description, addedby
-                                FROM establishment
-                                WHERE city LIKE %s
-                                AND country LIKE %s
-                                AND type LIKE %s
-                                AND name LIKE %s
-                                AND (avgprice = %s)''', 
-                                [filters['city'], filters['country'], filters['type'], filters['name'],
-                                 filters['avgprice']])
-        else:
-            curs.execute('''SELECT eid, name, type, website, country, city, description, addedby
-                    FROM establishment
-                    WHERE city LIKE %s
-                    AND country LIKE %s
-                    AND type LIKE %s
-                    AND name LIKE %s
-                    AND (avgprice = %s)
-                    AND (avgrating >= %s)
-                    ORDER BY avgrating''', 
-                    [filters['city'], filters['country'], filters['type'], filters['name'], 
-                     filters['avgprice'], filters['avgrating']])
+        curs.execute(query, clauses)
         return curs.fetchall()
 
 def search_itineraries(conn, filters):

@@ -4,6 +4,8 @@
 <p>Insert details about your activity below. Name, city, and country are required.
     Other fields are optional.
 </p>
+
+<div class = 'formBox'>
 <form method="POST" action="{{url_for('add_activity')}}">
     <p><label>Name:
     <input type="text" name="name" required></label></p>
@@ -241,4 +243,6 @@
     <input name="type" value="Activity" aria-label = "type" hidden>
     <p><input type="submit" name="submit-btn" value="Submit"></p>
 </form>
+
+</div>
 {% endblock %}

@@ -3,13 +3,15 @@
 {% block main_content %}
 <h1>Itinerary Search Results</h1>
 {%if itineraries%}
-<ol>
+
 {%for i in itineraries%}
-<li><a href = "{{url_for('itinerary', iid = i.iid)}}">{{i.name}}</a> 
-    is an itinerary for {{i.season}}
-    in {{i.city}}, {{i.country}}</li>
+<a href = "{{url_for('itinerary', iid = i.iid)}}" class = clickBox>
+    <h2>{{i.name}}</h2>
+    <p>{{i.city}}, {{i.country}}</p>
+    <p class = searchTag>{{i.season}}</p>
+</a>
 {% endfor %}
-</ol>
+
 {% else %}
 <p>No itineraries found.</p>
 {% endif %}
