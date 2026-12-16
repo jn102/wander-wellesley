@@ -33,11 +33,16 @@ HTML {
 #data-message {
     color: var(--color-alert);
     font-style: italic;
+    font-size: large;
     background-color: rgb(191, 201, 225);
     padding: 2px;
-    padding-left: 20px;
+    padding: 20px;
     border-radius: 8px;
 }
+
+#data-message:empty {
+    display: none;
+  }
 
 
 h1, h2, h4, h5, h6 {

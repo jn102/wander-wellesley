@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block main_content %}
-<div id="data-message"></div>
+
+<div id="data-message">{% if message %}{{ message }}{% endif %}</div>
+
 <h1>Update an Establishment</h1>
 <div class = 'formBox'>
 <form id = 'updateform'>
