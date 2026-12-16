@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 {% block main_content %}
 <h1>Add an Activity</h1>
-<p>Insert details about your activity below. Name, city, and country are required.
-    Other fields are optional.
-</p>
 
-<div class = 'formBox'>
+<div class = 'homePage'>
+    <p>Insert details about your activity below. Name, city, and country are required.
+    Other fields are optional. Be sure to include the http:// or https:// so your webiste links
+    are live.
+</p>
 <form method="POST" action="{{url_for('add_activity')}}">
     <p><label>Name:
     <input type="text" name="name" required></label></p>

@@ -5,6 +5,8 @@ from flask import (Flask, render_template, make_response, url_for, request,
                    redirect, flash, session, send_from_directory, jsonify)
 from werkzeug.utils import secure_filename
 from functools import wraps
+from urllib.parse import urlsplit
+import requests
 app = Flask(__name__)
 
 import secrets
@@ -42,6 +44,27 @@ def login_required(f):
             return redirect(url_for('login'))
         return f(*args, **kwargs)
     return decorated_function
+
+def valid_url(url):
+    '''Attempts to check if a URL is valid by sending a request to it and verifying
+        that it uses HTTP/HTTP and has a domain name/IP. This is a very crude
+        way of doing it; it only checks very basic things. It sends a GET request that
+        times out after 2 seconds to the URL. If it fails with bad request or unauthorized
+        then it will consider that an invalid URL. 403: Forbidden is allowed because some
+        valid webpages block automated requests by returning 403. Only http/https is allowed.
+        Args: url, the url to be verified
+        Returns: True if the url was valid (ish) and False if it's not valid'''
+    (scheme, netloc, _, _, _) = urlsplit(url)
+    if scheme not in ["http", "https"] or not netloc:
+        return False # not an http/https url or not containing a domain name
+    try:
+        response = requests.get(url, allow_redirects=True, timeout=2)
+        response.close()
+        # did it return a good status code? it may just be a website that blocks bot requests
+        # so getting 403 is ok but something like 400: bad request would not be allowed.
+        return 200 <= response.status_code < 400 or response.status_code == 403 
+    except requests.RequestException:
+        return False
 
 @app.route('/')
 def index():
@@ -92,6 +115,11 @@ def add_restaurant():
         return render_template("add-restaurant.html", page_title = "Add Restaurant")
     else:
         info = request.form
+        # try to validate URL: definitely not 100% but will block some bad stuff
+        if 'website' in info:
+            if not valid_url(info['website']):
+                flash('URL invalid. Failed to add restaurant.')
+                return redirect(url_for('index'))
         with dbi.connect() as conn:
             eid=db.add_restaurant(conn, info, session['uid'])
         flash(f'Restaurant added. To update the information, select update establishment.')
@@ -108,6 +136,11 @@ def add_hotel():
         return render_template("add-hotel.html", page_title = "Add Hotel")
     else:
         info = request.form
+        if 'website' in info:
+            # try to validate URL: definitely not 100% but will block some bad stuff
+            if not valid_url(info['website']):
+                flash('URL invalid. Failed to add restaurant.')
+                return redirect(url_for('index'))
         with dbi.connect() as conn:
             eid = db.add_hotel(conn, info, session['uid'])
         flash(f'Hotel added. To update the information, select update establishment.')
@@ -124,6 +157,11 @@ def add_activity():
         return render_template("add-activity.html", page_title = "Add Activity")
     else:
         info = request.form
+        if 'website' in info:
+            # try to validate URL: definitely not 100% but will block some bad stuff
+            if not valid_url(info['website']):
+                flash('URL invalid. Failed to add restaurant.')
+                return redirect(url_for('index'))
         with dbi.connect() as conn:
             eid = db.add_activity(conn, info, session['uid'])
         flash(f'Activity added. To update the information, select update establishment.')

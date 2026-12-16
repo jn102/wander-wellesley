@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block main_content %}
 <h1>Add a Restaurant</h1>
-<p>Insert details about your restaurant below. Name, city, and country are required.
-    Other fields are optional.
+<div class = 'homePage'>
+    <p>Insert details about your restaurant below. Name, city, and country are required.
+    Other fields are optional. Be sure to include the http:// or https:// so your webiste links
+    are live.
 </p>
-
-<div class = 'formBox'>
 <form method="POST" action="{{url_for('add_restaurant')}}">
     <p><label>Name:
     <input type="text" name="name" required></label></p>

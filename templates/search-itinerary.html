@@ -2,10 +2,10 @@
 
 {% block main_content %}
 <h1>Search Itineraries</h1>
-<p>Enter your desired filters below. No filters are required. To see a complete list of itineraries, click submit.
-</p>
 
 <div class = 'formBox'>
+    <p>Enter your desired filters below. No filters are required. To see a complete list of itineraries, click Submit.
+</p>
 <form method="GET" action="{{url_for('itinerary_search')}}">
     <p><label>City:
     <input type="text" name="city"></label></p>
