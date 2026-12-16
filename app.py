@@ -389,10 +389,8 @@ def update_establishment_ajax(type, eid):
             eid: id of the establishment you want to update
         
         returns:
-            if the eid isn't in the database, redirect to home
             if not logged in, redirect to login
-            if the method is GET render the update-establishment form
-            if method is POST, redirect to the establishment page'''
+            on success a json message that says Establishment updated successfully and indicates no error'''
     with dbi.connect() as conn: # this is used throughout the function, in every case of the condition
         info = request.form.copy() # so it is mutable
         for val in info: # for NULL values
@@ -401,15 +399,11 @@ def update_establishment_ajax(type, eid):
         db.update_establishment(conn, eid, type, info)
         return jsonify({'error': False, 'message': 'Establishment updated successfully.'})
 
-@app.route('/update-establishment/<type>/<eid>', methods=['GET'])
+@app.route('/update-establishment/<type>/<eid>')
 @login_required
 def update_establishment(type, eid):
-    '''Updates establishment information based on user input
-        This includes generic information as well as type-specific 
-        (e.g. hotel/activity/restaurant) information.
-        Any user can update any establishment, since our website relies
-        on a Wiki-like model for data. We don't want any establishment tied
-        to the activity of a single user.
+    '''Renders the update establishment page based on the type of the establishment.
+        Prepopulates the form with the existing data.
         args:
             type: type of establishment you want to update
             eid: id of the establishment you want to update
@@ -417,8 +411,7 @@ def update_establishment(type, eid):
         returns:
             if the eid isn't in the database, redirect to home
             if not logged in, redirect to login
-            if the method is GET render the update-establishment form
-            if method is POST, redirect to the establishment page'''
+            else render the update-establishment form'''
     with dbi.connect() as conn: # this is used throughout the function, in every case of the condition
         establishment = db.get_establishment_info(conn, eid, type)
         if not establishment:
@@ -437,7 +430,6 @@ def update_establishment(type, eid):
                 activity = db.get_activity_info(conn, eid)
                 return render_template('update-activity.html', eid=eid, activity=activity, info=establishment, 
                                        type = type, page_title="Update Activity")
-            print("Hello")
 
 @app.route('/delete-establishment/<eid>')
 @login_required
