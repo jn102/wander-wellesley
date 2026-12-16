@@ -375,7 +375,33 @@ def login():
             flash("Incorrect email or password")
             return redirect(url_for('index'))
 
-@app.route('/update-establishment/<type>/<eid>', methods=['GET', 'POST'])
+@app.route('/update-establishment-ajax/<type>/<eid>', methods=['POST'])
+@login_required
+def update_establishment_ajax(type, eid):
+    '''Updates establishment information based on user input
+        This includes generic information as well as type-specific 
+        (e.g. hotel/activity/restaurant) information.
+        Any user can update any establishment, since our website relies
+        on a Wiki-like model for data. We don't want any establishment tied
+        to the activity of a single user.
+        args:
+            type: type of establishment you want to update
+            eid: id of the establishment you want to update
+        
+        returns:
+            if the eid isn't in the database, redirect to home
+            if not logged in, redirect to login
+            if the method is GET render the update-establishment form
+            if method is POST, redirect to the establishment page'''
+    with dbi.connect() as conn: # this is used throughout the function, in every case of the condition
+        info = request.form.copy() # so it is mutable
+        for val in info: # for NULL values
+            if info[val] == 'None':
+                info[val] = None
+        db.update_establishment(conn, eid, type, info)
+        return jsonify({'error' : False})
+
+@app.route('/update-establishment/<type>/<eid>', methods=['GET'])
 @login_required
 def update_establishment(type, eid):
     '''Updates establishment information based on user input
@@ -412,13 +438,6 @@ def update_establishment(type, eid):
                 return render_template('update-activity.html', eid=eid, activity=activity, info=establishment, 
                                        type = type, page_title="Update Activity")
             print("Hello")
-        else:
-            info = request.form.copy() # so it is mutable
-            for val in info: # for NULL values
-                if info[val] == 'None':
-                    info[val] = None
-            db.update_establishment(conn, eid, type, info)
-            return redirect(url_for('view_establishment', eid=eid))
 
 @app.route('/delete-establishment/<eid>')
 @login_required
