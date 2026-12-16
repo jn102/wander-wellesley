@@ -54,6 +54,8 @@ def valid_url(url):
         valid webpages block automated requests by returning 403. Only http/https is allowed.
         Args: url, the url to be verified
         Returns: True if the url was valid (ish) and False if it's not valid'''
+    if url == "" or url is None:
+        return True # there's not any text here, so there's nothing to click, so it's OK
     (scheme, netloc, _, _, _) = urlsplit(url)
     if scheme not in ["http", "https"] or not netloc:
         return False # not an http/https url or not containing a domain name
