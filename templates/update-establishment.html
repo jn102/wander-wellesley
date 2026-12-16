@@ -1,10 +1,14 @@
 {% extends "base.html" %}
 {% block main_content %}
-<h1>Update an Establishment</h1>
-<p>You can add your establishment to an itinerary or leave a review by visiting its establishment page.</p>
 
+<div id="data-message">{% if message %}{{ message }}{% endif %}</div>
+
+<h1>Update an Establishment</h1>
 <div class = 'formBox'>
-<form method="POST" action="{{url_for('update_establishment', type=info['type'], eid=eid)}}">
+<form id = 'updateform'>
+    <p>You can add your establishment to an itinerary or leave a review by visiting <a href={{url_for('view_establishment', eid=eid)}}>its establishment page.</a></p>
+    <input type="hidden" name="type" value="{{type}}">
+    <input type="hidden" name="eid" value="{{eid}}">
     <p><label>Name:
     <input type="text" name="name" value = "{{info['name']}}" required></label></p>
     <p><label>Website:
@@ -13,8 +17,21 @@
     <textarea name="description" id = "review" rows="10" cols="30">{{info['description']}}</textarea></label></p>
     {% block type_specific %}
     {% endblock %}
-    <p><input type="submit" name="submit-btn" value="Submit"></p>
+    <p><button type="button" id = "updatesubmit" name="submit-btn">Submit</button></p>
 </form>
 
 </div>
+
+{% endblock %}
+
+{% block end_scripts%}
+
+<script>
+
+const update_Endpoint = "{{url_for('update_establishment_ajax', eid=eid, type=type)}}";
+
+formSubmissionButton("#updatesubmit", "#updateform", update_Endpoint);
+
+</script>
+
 {% endblock %}

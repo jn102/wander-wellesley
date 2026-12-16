@@ -20,8 +20,8 @@
     <img src= "{{url_for('review_pic', rid = review.rid)}}" alt="Review Image" width="300">
     {%endif%}
 
-    <p>{{review.stars}}/5 Stars</p>
-    <p>Price level: {{review.price}}</p>
+    <p>Rating: {{'★' * review.stars}}{{'☆' * review.notstars}}</p>
+    <p>Price level: {{'$' * review.price}}</p>
 
     <p>Visited {{review.date_visited}}</p>
 

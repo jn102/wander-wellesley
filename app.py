@@ -375,9 +375,9 @@ def login():
             flash("Incorrect email or password")
             return redirect(url_for('index'))
 
-@app.route('/update-establishment/<type>/<eid>', methods=['GET', 'POST'])
+@app.route('/update-establishment-ajax/<type>/<eid>', methods=['POST'])
 @login_required
-def update_establishment(type, eid):
+def update_establishment_ajax(type, eid):
     '''Updates establishment information based on user input
         This includes generic information as well as type-specific 
         (e.g. hotel/activity/restaurant) information.
@@ -389,10 +389,29 @@ def update_establishment(type, eid):
             eid: id of the establishment you want to update
         
         returns:
+            if not logged in, redirect to login
+            on success a json message that says Establishment updated successfully and indicates no error'''
+    with dbi.connect() as conn: # this is used throughout the function, in every case of the condition
+        info = request.form.copy() # so it is mutable
+        for val in info: # for NULL values
+            if info[val] == 'None':
+                info[val] = None
+        db.update_establishment(conn, eid, type, info)
+        return jsonify({'error': False, 'message': 'Establishment updated successfully.'})
+
+@app.route('/update-establishment/<type>/<eid>')
+@login_required
+def update_establishment(type, eid):
+    '''Renders the update establishment page based on the type of the establishment.
+        Prepopulates the form with the existing data.
+        args:
+            type: type of establishment you want to update
+            eid: id of the establishment you want to update
+        
+        returns:
             if the eid isn't in the database, redirect to home
             if not logged in, redirect to login
-            if the method is GET render the update-establishment form
-            if method is POST, redirect to the establishment page'''
+            else render the update-establishment form'''
     with dbi.connect() as conn: # this is used throughout the function, in every case of the condition
         establishment = db.get_establishment_info(conn, eid, type)
         if not establishment:
@@ -401,24 +420,16 @@ def update_establishment(type, eid):
         if request.method == 'GET':
             if type == 'Hotel':
                 hotel = db.get_hotel_info(conn, eid)
-                return render_template('update-hotel.html', eid=eid, hotel=hotel, info=establishment, 
+                return render_template('update-hotel.html', eid=eid, hotel=hotel, info=establishment, type = type, 
                                        page_title="Update Hotel")
             elif type == 'Restaurant':
                 restaurant = db.get_restaurant_info(conn, eid)
                 return render_template('update-restaurant.html', eid=eid, restaurant=restaurant, info=establishment, 
-                                       page_title="Update Restaurant")
+                                       type = type, page_title="Update Restaurant")
             elif type == 'Activity':
                 activity = db.get_activity_info(conn, eid)
                 return render_template('update-activity.html', eid=eid, activity=activity, info=establishment, 
-                                       page_title="Update Activity")
-        else:
-            info = request.form.copy() # so it is mutable
-            for val in info: # for NULL values
-                if info[val] == 'None':
-                    info[val] = None
-            db.update_establishment(conn, eid, type, info)
-            flash(f'Establishment with ID={eid} updated successfully')
-            return redirect(url_for('view_establishment', eid=eid))
+                                       type = type, page_title="Update Activity")
 
 @app.route('/delete-establishment/<eid>')
 @login_required
