@@ -399,7 +399,7 @@ def update_establishment_ajax(type, eid):
             if info[val] == 'None':
                 info[val] = None
         db.update_establishment(conn, eid, type, info)
-        return jsonify({'error' : False})
+        return jsonify({'error': False, 'message': 'Establishment updated successfully.'})
 
 @app.route('/update-establishment/<type>/<eid>', methods=['GET'])
 @login_required

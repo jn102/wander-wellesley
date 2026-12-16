@@ -7,6 +7,10 @@ async function submitForm(url, form) {
                                  {method: "POST",
                                   body: formData});
     const data = await response.json();
+    const message_element = document.querySelector('#data-message');
+    if (message_element && data.message) {
+        message_element.textContent = data.message;
+    }
     // assume that data.error is either False or an error string
     if( data.error ) {
         alert("ERROR: "+data.error)

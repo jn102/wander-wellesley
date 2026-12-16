@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block main_content %}
+<div id="data-message"></div>
 <h1>Update an Establishment</h1>
-<p>You can add your establishment to an itinerary or leave a review by visiting its establishment page.</p>
-
 <div class = 'formBox'>
 <form id = 'updateform'>
+    <p>You can add your establishment to an itinerary or leave a review by visiting its establishment page.</p>
     <input type="hidden" name="type" value="{{type}}">
     <input type="hidden" name="eid" value="{{eid}}">
     <p><label>Name:
