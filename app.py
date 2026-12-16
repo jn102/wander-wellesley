@@ -58,7 +58,7 @@ def valid_url(url):
     if scheme not in ["http", "https"] or not netloc:
         return False # not an http/https url or not containing a domain name
     try:
-        response = requests.get(url, allow_redirects=True, timeout=2)
+        response = requests.get(url, allow_redirects=True, timeout=3) # 3 s timeout
         response.close()
         # did it return a good status code? it may just be a website that blocks bot requests
         # so getting 403 is ok but something like 400: bad request would not be allowed.
@@ -139,7 +139,7 @@ def add_hotel():
         if 'website' in info:
             # try to validate URL: definitely not 100% but will block some bad stuff
             if not valid_url(info['website']):
-                flash('URL invalid. Failed to add restaurant.')
+                flash('URL invalid. Failed to add hotel.')
                 return redirect(url_for('index'))
         with dbi.connect() as conn:
             eid = db.add_hotel(conn, info, session['uid'])
@@ -160,7 +160,7 @@ def add_activity():
         if 'website' in info:
             # try to validate URL: definitely not 100% but will block some bad stuff
             if not valid_url(info['website']):
-                flash('URL invalid. Failed to add restaurant.')
+                flash('URL invalid. Failed to add activity.')
                 return redirect(url_for('index'))
         with dbi.connect() as conn:
             eid = db.add_activity(conn, info, session['uid'])
@@ -425,17 +425,20 @@ def update_establishment_ajax(type, eid):
         args:
             type: type of establishment you want to update
             eid: id of the establishment you want to update
-        
         returns:
             if not logged in, redirect to login
-            on success a json message that says Establishment updated successfully and indicates no error'''
-    with dbi.connect() as conn: # this is used throughout the function, in every case of the condition
-        info = request.form.copy() # so it is mutable
-        for val in info: # for NULL values
-            if info[val] == 'None':
-                info[val] = None
+            on invalid URL error returns a json message that indicates update failed
+            on success a json message that says Establishment updated successfully'''
+    info = request.form.copy() # so it is mutable
+    for val in info: # for NULL values
+        if info[val] == 'None':
+            info[val] = None
+    if 'website' in info:
+        if not valid_url(info['website']):
+            return jsonify({'message': 'Failed to update establishment due to invalid URL.'})
+    with dbi.connect() as conn:
         db.update_establishment(conn, eid, type, info)
-        return jsonify({'error': False, 'message': 'Establishment updated successfully.'})
+        return jsonify({'message': 'Establishment updated successfully.'})
 
 @app.route('/update-establishment/<type>/<eid>')
 @login_required

@@ -15,7 +15,7 @@
 <b><a href="{{establishment.website}}" target = "_blank">Website</a></b>
 {% endif %}
 
-<p><b>Average rating:</b> {{establishment.avgrating}}/5</p> 
+<p><b>Average rating:</b> {{establishment.avgrating}}{% if establishment.avgrating %}/5{% endif%}</p> 
 
 
 <p><b>Reported price level: </b>{% if establishment.avgprice %}{{ '$' * establishment.avgprice}}
