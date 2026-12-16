@@ -6,7 +6,7 @@
 <h1>Update an Establishment</h1>
 <div class = 'formBox'>
 <form id = 'updateform'>
-    <p>You can add your establishment to an itinerary or leave a review by visiting its establishment page.</p>
+    <p>You can add your establishment to an itinerary or leave a review by visiting <a href={{url_for('view_establishment', eid=eid)}}>its establishment page.</a></p>
     <input type="hidden" name="type" value="{{type}}">
     <input type="hidden" name="eid" value="{{eid}}">
     <p><label>Name:
